@@ -17,7 +17,7 @@ dialog{max-width:510px;width:calc(100% - 30px);border:1px solid var(--line);bord
 @media(max-width:560px){.wrap{padding-left:12px;padding-right:12px}.cards{grid-template-columns:1fr}.card{padding:12px}}
 summary{cursor:pointer;color:var(--navy);font-size:17px;font-weight:700}.members-table{min-width:710px}.members-table select{min-width:120px}
 .wrap{max-width:1320px;padding-left:28px;padding-right:28px}.dashboard-nav{display:flex;flex-wrap:wrap;gap:3px 23px;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--line)}.dashboard-nav a{display:inline-block;padding:11px 0 10px;border-bottom:3px solid transparent;color:var(--muted);font-weight:700;text-decoration:none}.dashboard-nav a[aria-current=page]{border-color:var(--teal);color:var(--navy)}.dashboard-nav a:hover{color:var(--teal)}#workbook-frame,#system-frame{display:block;width:100%;height:1080px;border:0}#online-panel{padding-bottom:30px}.online-heading{margin-bottom:12px}@media(max-width:920px){.wrap{padding-left:17px;padding-right:17px}}@media(max-width:560px){.dashboard-nav{gap:0 15px}.dashboard-nav a{font-size:13px}.dashboard-nav a[aria-current=page]{font-weight:750}}
-.heading-bar,.session-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.session-bar{color:#e1eaf1;font-size:14px}.session-bar button{background:transparent;border-color:#88a3b8}.session-bar button:hover{background:#294f69}.auth-panel{max-width:470px;padding-top:38px;padding-bottom:28px}.auth-panel .login{max-width:none;padding:23px}.auth-panel form h2{font-size:21px}.auth-panel form button{width:100%;padding:9px 12px}.status-note:empty{display:none}.status-note{margin-bottom:12px;padding:10px 12px;border-radius:5px;background:#e6f1f6}.status-note.error{color:#882a22}.disbursement-sources{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.disbursement-sources a{border:1px solid #b8c9d4;border-radius:5px;padding:6px 11px;color:var(--navy);font-weight:650;text-decoration:none;background:#fff}.disbursement-sources a[aria-current=true]{border-color:var(--teal);background:#e7f3ee;color:#15564a}.report-actions{margin-bottom:10px}#dashboard-title:focus{outline:none}
+.heading-bar,.session-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.session-bar{color:#e1eaf1;font-size:14px}.session-bar button{background:transparent;border-color:#88a3b8}.session-bar button:hover{background:#294f69}.auth-panel{max-width:470px;padding-top:38px;padding-bottom:28px}.auth-panel .login{max-width:none;padding:23px}.auth-panel form h2{font-size:21px}.auth-panel form button{width:100%;padding:9px 12px}.status-note:empty{display:none}.status-note{margin-bottom:12px;padding:10px 12px;border-radius:5px;background:#e6f1f6}.status-note.error{color:#882a22}.disbursement-sources{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.disbursement-sources a{border:1px solid #b8c9d4;border-radius:5px;padding:6px 11px;color:var(--navy);font-weight:650;text-decoration:none;background:#fff}.disbursement-sources a[aria-current=true]{border-color:var(--teal);background:#e7f3ee;color:#15564a}.report-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}#dashboard-title:focus{outline:none}
 .plan-heading{display:flex;align-items:center;justify-content:space-between;gap:13px;flex-wrap:wrap;margin-bottom:14px}.plan-heading p{margin-top:3px}.secondary{background:#fff;color:var(--navy);border-color:#aec1cd}.secondary:hover{background:#e9f0f4}.plan-search{max-width:450px}#plan-panel{padding-bottom:30px}#plan-editor{max-width:660px}.plan-details{grid-template-columns:repeat(2,minmax(0,1fr))}.wide-field{grid-column:1/-1}.form-error{color:#882a22}.form-error:empty{display:none}@media(max-width:530px){.plan-details{grid-template-columns:1fr}}
 #import-editor{max-width:1080px}.import-count{margin-bottom:7px;font-weight:650;color:var(--navy)}.import-scroll{max-height:370px;margin-top:0;border:1px solid var(--line)}.import-scroll th{position:sticky;top:0}.import-scroll th:nth-child(2){min-width:215px}#import-editor .status-note{margin-bottom:0}#import-errors{max-height:210px;overflow:auto;margin:0;padding-left:25px}
 #members-panel{padding-bottom:30px}.account-invite,.invite-result{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-top:12px}.account-invite label{flex:1 0 min(100%,280px);max-width:460px}.invite-result label{flex:1 0 min(100%,310px);max-width:700px}.invite-status{margin:12px 0 0}#members-panel h3{margin:0;font-size:16px}
@@ -60,8 +60,8 @@ summary{cursor:pointer;color:var(--navy);font-size:17px;font-weight:700}.members
     </nav>
     <div class="wrap"><p id="notice" class="status-note" role="status"></p></div>
     <nav id="disbursement-sources" class="wrap disbursement-sources" aria-label="Nguồn số liệu" hidden>
-      <a href="#giai-ngan">Số liệu hệ thống</a>
-      <a href="#giai-ngan-excel">Đối chiếu Excel</a>
+      <a href="#tong-quan">Số liệu hệ thống</a>
+      <a href="#tong-quan-excel">Đối chiếu Excel</a>
       <button id="system-reload" type="button" class="secondary" hidden>Tải lại số liệu</button>
     </nav>
     <iframe id="system-frame" title="Báo cáo từ số liệu hệ thống" sandbox="allow-scripts" hidden></iframe>
@@ -69,7 +69,7 @@ summary{cursor:pointer;color:var(--navy);font-size:17px;font-weight:700}.members
     <section id="online-panel" class="wrap" aria-labelledby="online-heading" hidden>
       <h2 id="online-heading" class="online-heading">Giải ngân vốn năm 2027</h2>
   <section id="report" hidden aria-label="Báo cáo giải ngân">
-    <div class="report-actions"><button id="reload" type="button">Tải lại số liệu</button></div>
+    <div class="report-actions"><button id="reload" type="button" class="secondary">Tải lại số liệu</button><button id="open-disbursement-import" type="button" hidden>Nạp Excel giải ngân</button></div>
 
     <div class="card fields">
       <label>Tháng báo cáo<select id="month"></select></label>
@@ -190,14 +190,14 @@ summary{cursor:pointer;color:var(--navy);font-size:17px;font-weight:700}.members
 <dialog id="import-editor" aria-labelledby="import-title">
   <form id="import-form">
     <h2 id="import-title">Nạp Excel vào hệ thống</h2>
-    <label>File theo dõi vốn 2027<input id="import-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
-    <p class="muted">Đọc sheet <strong>Theo dõi vốn 2027</strong>. Số tiền tính bằng triệu đồng.</p>
+    <label><span id="import-file-label">File theo dõi vốn 2027</span><input id="import-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
+    <p class="muted" id="import-help"></p>
     <p id="import-message" class="status-note" role="status"></p>
     <ul id="import-errors" class="form-error" hidden></ul>
     <div id="import-preview" hidden>
       <p id="import-count" class="import-count"></p>
       <div class="scroll import-scroll"><table>
-        <thead><tr><th>Mã</th><th>Dự án hoặc khoản vốn</th><th>Đơn vị</th><th>Thay đổi</th><th class="num">Kế hoạch hiện có</th><th class="num">Kế hoạch từ Excel</th><th class="num">Vốn đã giao sau nạp</th></tr></thead>
+        <thead><tr id="import-columns"></tr></thead>
         <tbody id="import-rows"></tbody>
       </table></div>
     </div>
@@ -493,9 +493,13 @@ function monthOf(value) {
   const m = tidy(value).match(/^2027-(0?[1-9]|1[0-2])$/) || tidy(value).match(/^(0?[1-9]|1[0-2])\/2027$/);
   return m ? Number(m[1]) : 0;
 }
-function parseDisbursement(rows, projects) {
+function disbursementHeader(rows) {
   const head = rows.find(({cells:c})=>tidy(c.B)==="Kỳ giải ngân"&&tidy(c.C)==="Mã theo dõi"&&tidy(c.G)==="Giải ngân phát sinh (triệu đồng)");
   if (!head) throw new Error("Không nhận diện được cột kỳ, mã theo dõi và giải ngân trên sheet Giải ngân 2027.");
+  return head;
+}
+function parseDisbursement(rows, projects) {
+  const head = disbursementHeader(rows);
   const allowed = new Set(projects.filter(r=>r.kind==="Dự án").map(r=>r.id));
   const seen = new Set();
   const entries = [];
@@ -592,6 +596,38 @@ function parsePlanImport(rows) {
 async function readPlanImport(file) {
   const sheet=await workbookSheets(file);
   return parsePlanImport(await sheet("Theo dõi vốn 2027",true));
+}
+
+async function readDisbursementImport(file) {
+  const sheet=await workbookSheets(file);
+  const rows=await sheet("Giải ngân 2027",true);
+  const head=disbursementHeader(rows);
+  const seen=new Set(), records=[], errors=[];
+  for(const {index,cells:c,invalid} of rows) {
+    if(index<=head.index || (!invalid.has("G") && !tidy(c.G))) continue;
+    const tracking_code=tidy(c.C).toUpperCase();
+    const monthNumber=monthOf(c.B), amount=c.G;
+    const evidence=String(c.H??"").trim(), note=String(c.J??"").trim();
+    const month=monthNumber?`2027-${String(monthNumber).padStart(2,"0")}-01`:null;
+    const key=tracking_code+":"+month;
+    let message;
+    if(invalid.has("B") || invalid.has("C") || !month || !/^[A-Z0-9][A-Z0-9_-]{0,39}$/.test(tracking_code)) {
+      message="Kiểm tra kỳ giải ngân (cột B) và mã theo dõi (cột C).";
+    } else if(invalid.has("G") || typeof amount!=="number" || !Number.isFinite(amount) ||
+      Math.abs(amount)>=1e15 || Math.round(amount*1000)/1000!==amount) {
+      message="Số giải ngân (cột G) phải là số, tối đa 3 chữ số thập phân.";
+    } else if(invalid.has("H") || invalid.has("J") || [...evidence].length>400 || [...note].length>1000) {
+      message="Kiểm tra chứng từ (cột H, tối đa 400 ký tự) và ghi chú (cột J, tối đa 1.000 ký tự).";
+    } else if(seen.has(key)) {
+      message="Mã theo dõi và kỳ giải ngân bị trùng trong tệp.";
+    }
+    seen.add(key);
+    if(message) errors.push({line:index,tracking_code,message});
+    else records.push({line:index,tracking_code,month,amount,evidence,note});
+    if(records.length+errors.length>1500) throw new Error("Mỗi lần nạp nhận tối đa 1.500 dòng giải ngân.");
+  }
+  if(!records.length&&!errors.length) throw new Error("Sheet Giải ngân 2027 chưa có số phát sinh ở cột G.");
+  return {records,errors};
 }
 
 function make(tag, text, classes) {
@@ -826,7 +862,8 @@ if (window.parent !== window) {
     if (event.source!==window.parent) return;
     const data=event.data;
     if(data?.type==="read-plan-import" && Number.isInteger(data.ticket) && data.file instanceof File) {
-      readPlanImport(data.file).then(result=>{
+      const read=data.mode==="disbursement"?readDisbursementImport:readPlanImport;
+      read(data.file).then(result=>{
         window.parent.postMessage({type:"plan-import-result",ticket:data.ticket,...result},"*");
       }).catch(error=>{
         window.parent.postMessage({type:"plan-import-result",ticket:data.ticket,message:error.message},"*");
@@ -1527,7 +1564,23 @@ const importConfirm=byId("import-confirm");
 const importRecheck=byId("import-recheck");
 const importCancel=byId("cancel-import");
 let importRequest=null, importReview=null, importTicket=0, importTimer;
-let workbookReady=false, importSaving=false;
+let workbookReady=false, importSaving=false, importMode="plan";
+const importOptions={
+  plan:{
+    rpc:"vdtc_import_excel_plan",
+    title:"Nạp Excel vào hệ thống",
+    label:"File theo dõi vốn 2027",
+    help:"Đọc sheet Theo dõi vốn 2027. Số tiền tính bằng triệu đồng.",
+    columns:["Mã","Dự án hoặc khoản vốn","Đơn vị","Thay đổi","Kế hoạch hiện có","Kế hoạch từ Excel","Vốn đã giao sau nạp"]
+  },
+  disbursement:{
+    rpc:"vdtc_import_excel_disbursement",
+    title:"Nạp Excel giải ngân",
+    label:"File số liệu giải ngân 2027",
+    help:"Đọc sheet Giải ngân 2027. Điền số phát sinh từng tháng vào cột G (triệu đồng). Ô trống được bỏ qua. Số 0 được ghi nhận.",
+    columns:["Mã","Dự án","Tháng báo cáo","Thay đổi","Đang lưu","Từ Excel"]
+  }
+};
 
 function importMessage(text,error=false) {
   const status=byId("import-message");
@@ -1567,19 +1620,27 @@ function importErrors(errors) {
   importMessage(errors.length+" dòng cần kiểm tra. Sửa tệp rồi chọn lại.",true);
 }
 
-function updateImportPreview(data,rows) {
+function updateImportPreview(data,rows,mode) {
+  const isDisbursement=mode==="disbursement";
   if(!data?.totals || !Array.isArray(data.rows) || !Array.isArray(data.errors)) throw new Error("Chưa nhận được kết quả xem trước.");
   if(data.errors.length) return importErrors(data.errors);
-  importReview={rows,data};
+  if(isDisbursement && !Array.isArray(data.expected)) throw new Error("Chưa nhận được dữ liệu để xác nhận.");
+  importReview={rows,mode,expected:isDisbursement?data.expected:data};
   const totals=data.totals;
-  byId("import-count").textContent=`${totals.inserted} thêm mới · ${totals.updated} cập nhật · ${totals.unchanged} giữ nguyên · ${totals.new_units} đơn vị mới · ${number.format(totals.planned)} triệu đồng trong tệp`;
+  const counts=`${totals.inserted} thêm mới · ${totals.updated} cập nhật · ${totals.unchanged} giữ nguyên`;
+  byId("import-count").textContent=counts+(isDisbursement
+    ?" · Số tiền tính bằng triệu đồng"
+    :` · ${totals.new_units} đơn vị mới · ${number.format(totals.planned)} triệu đồng trong tệp`);
   const labels={insert:"Thêm mới",update:"Cập nhật",same:"Giữ nguyên"};
   const shown=data.rows.slice().sort((a,b)=>(a.action==="same")-(b.action==="same")||a.line-b.line);
   const displayMoney=value=>value===null||value===undefined?"—":number.format(value);
   byId("import-rows").replaceChildren(...shown.map(row=>{
     const tr=document.createElement("tr");
-    const values=[row.tracking_code,row.title,row.unit_name??"—",labels[row.action],
-      displayMoney(row.before?.planned),displayMoney(row.planned),displayMoney(row.assigned)];
+    const values=isDisbursement
+      ?[row.tracking_code,row.title,`${row.month.slice(5,7)}/${row.month.slice(0,4)}`,labels[row.action],
+        displayMoney(row.previous_amount),displayMoney(row.amount)]
+      :[row.tracking_code,row.title,row.unit_name??"—",labels[row.action],
+        displayMoney(row.before?.planned),displayMoney(row.planned),displayMoney(row.assigned)];
     for(const [index,value] of values.entries()) {
       const td=document.createElement("td");
       td.textContent=value;
@@ -1593,8 +1654,8 @@ function updateImportPreview(data,rows) {
   importMessage(importConfirm.disabled?"Các dòng trong tệp đã khớp với hệ thống.":"Đối chiếu số liệu trước khi bấm Ghi vào Supabase.");
 }
 
-function requestImport(rows,expected) {
-  return request("/rest/v1/rpc/vdtc_import_excel_plan",{
+function requestImport(mode,rows,expected) {
+  return request("/rest/v1/rpc/"+importOptions[mode].rpc,{
     method:"POST",body:JSON.stringify({p_year:year,p_rows:rows,p_expected:expected})
   });
 }
@@ -1609,9 +1670,9 @@ function releaseImportPreview(task) {
 
 function sendImportFile() {
   if(!workbookReady || !importRequest?.file || !workbookFrame.contentWindow) return;
-  const {ticket,file}=importRequest;
+  const {ticket,file,mode}=importRequest;
   importRequest.file=null;
-  workbookFrame.contentWindow.postMessage({type:"read-plan-import",ticket,file},"*");
+  workbookFrame.contentWindow.postMessage({type:"read-plan-import",ticket,file,mode},"*");
 }
 
 function startImportPreview() {
@@ -1624,7 +1685,7 @@ function startImportPreview() {
     return;
   }
   clearTimeout(importTimer);
-  const task={ticket:++importTicket,file,session};
+  const task={ticket:++importTicket,file,session,mode:importMode};
   importRequest=task;
   importPicker.disabled=importRecheck.disabled=true;
   importMessage("Đang đọc file và đối chiếu dữ liệu…");
@@ -1647,8 +1708,8 @@ async function handleImportFile(data) {
     if(data.message) throw new Error(data.message);
     if(!Array.isArray(data.records) || !Array.isArray(data.errors)) throw new Error("Không đọc được danh mục từ tệp.");
     if(data.errors.length) {importErrors(data.errors);return;}
-    const preview=await requestImport(data.records,null);
-    if(importRequest===task && session===task.session) updateImportPreview(preview,data.records);
+    const preview=await requestImport(task.mode,data.records,null);
+    if(importRequest===task && session===task.session) updateImportPreview(preview,data.records,task.mode);
   } catch(error) {
     if(importRequest!==task || session!==task.session) return;
     if(error.status===401) expireSession();
@@ -1656,10 +1717,25 @@ async function handleImportFile(data) {
   } finally {releaseImportPreview(task);}
 }
 
-byId("open-import").addEventListener("click",()=>{
+function openImport(mode) {
+  if(!dashboardReady || profile?.role!=="admin" || importEditor.open) return;
   clearImport();
+  importMode=mode;
+  const {title,label,help,columns}=importOptions[mode];
+  byId("import-title").textContent=title;
+  byId("import-file-label").textContent=label;
+  byId("import-help").textContent=help;
+  byId("import-columns").replaceChildren(...columns.map((label,index)=>{
+    const th=document.createElement("th");
+    th.scope="col";
+    th.textContent=label;
+    if(index>=4) th.className="num";
+    return th;
+  }));
   importEditor.showModal();
-});
+}
+byId("open-import").addEventListener("click",()=>openImport("plan"));
+byId("open-disbursement-import").addEventListener("click",()=>openImport("disbursement"));
 importPicker.addEventListener("change",startImportPreview);
 importRecheck.addEventListener("click",startImportPreview);
 importCancel.addEventListener("click",()=>importEditor.close());
@@ -1675,7 +1751,7 @@ byId("import-form").addEventListener("submit",async event=>{
   importMessage("Đang ghi dữ liệu vào Supabase…");
   let saved;
   try {
-    saved=await requestImport(review.rows,review.data);
+    saved=await requestImport(review.mode,review.rows,review.expected);
     if(!saved || typeof saved.inserted!=="number") throw new Error("Chưa nhận được xác nhận sau khi ghi.");
   } catch(error) {
     if(session!==active) return;
@@ -1694,7 +1770,9 @@ byId("import-form").addEventListener("submit",async event=>{
   }
   if(session!==active) return;
   importEditor.close();
-  const summary=`Đã ghi ${saved.inserted} dòng mới và ${saved.updated} dòng cập nhật, thêm ${saved.new_units} đơn vị.`;
+  const summary=review.mode==="disbursement"
+    ?`Đã ghi giải ngân vào Supabase: ${saved.inserted} dòng mới, ${saved.updated} dòng cập nhật.`
+    :`Đã ghi ${saved.inserted} dòng mới và ${saved.updated} dòng cập nhật, thêm ${saved.new_units} đơn vị.`;
   try {
     await loadData();
     if(session===active) notice(summary);
@@ -1712,13 +1790,13 @@ const sourceNav=byId("disbursement-sources");
 const dashboardLinks=document.querySelectorAll(".dashboard-nav a");
 const sourceLinks=sourceNav.querySelectorAll("a");
 const excelViews=new Map([
-  ["#tong-quan-excel","overview"],["#tra-cuu-excel","projects"],["#giai-ngan-excel","disbursement"]
+  ["#tong-quan-excel","overview"],["#tra-cuu-excel","projects"]
 ]);
 const views=new Map([
   ["#tong-quan","overview"],["#tra-cuu","projects"],...excelViews
 ]);
 const mainRoutes=new Map([
-  ["#tong-quan-excel","#tong-quan"],["#tra-cuu-excel","#tra-cuu"],["#giai-ngan-excel","#giai-ngan"]
+  ["#tong-quan-excel","#tong-quan"],["#tra-cuu-excel","#tra-cuu"]
 ]);
 const systemHash="#giai-ngan";
 const planHash="#ke-hoach";
@@ -1783,11 +1861,14 @@ function routeDashboard() {
   byId("session-bar").hidden=!dashboardReady;
   byId("plan-nav").hidden=!canManage;
   byId("accounts-nav").hidden=!canManage;
+  byId("open-disbursement-import").hidden=!canManage;
   if (!dashboardReady) {
     workbookFrame.hidden=systemFrame.hidden=onlinePanel.hidden=sourceNav.hidden=planPanel.hidden=membersPanel.hidden=true;
     return;
   }
-  const hash=location.hash==="#truc-tuyen" ? systemHash : location.hash;
+  const legacyDisbursement=["#truc-tuyen","#giai-ngan-excel"].includes(location.hash);
+  if(legacyDisbursement) history.replaceState(null,"",location.pathname+location.search+systemHash);
+  const hash=legacyDisbursement?systemHash:location.hash;
   const adminRoute=canManage && (hash===planHash || hash===accountsHash);
   activeHash=hash===systemHash || views.has(hash) || adminRoute ? hash : "#tong-quan";
   const navHash=mainRoutes.get(activeHash)??activeHash;
@@ -1800,7 +1881,7 @@ function routeDashboard() {
   const wasAccountsOpen=!membersPanel.hidden;
   membersPanel.hidden=activeHash!==accountsHash;
   if(wasAccountsOpen && membersPanel.hidden) resetAccountInvite();
-  sourceNav.hidden=!planPanel.hidden || !membersPanel.hidden;
+  sourceNav.hidden=!views.has(activeHash);
   if (!sourceNav.hidden) {
     sourceLinks[0].setAttribute("href",navHash);
     sourceLinks[1].setAttribute("href",navHash+"-excel");
