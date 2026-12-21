@@ -18,7 +18,8 @@ dialog{max-width:510px;width:calc(100% - 30px);border:1px solid var(--line);bord
 summary{cursor:pointer;color:var(--navy);font-size:17px;font-weight:700}.members-table{min-width:710px}.members-table select{min-width:120px}
 .wrap{max-width:1320px;padding-left:28px;padding-right:28px}.dashboard-nav{display:flex;flex-wrap:wrap;gap:3px 23px;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--line)}.dashboard-nav a{display:inline-block;padding:11px 0 10px;border-bottom:3px solid transparent;color:var(--muted);font-weight:700;text-decoration:none}.dashboard-nav a[aria-current=page]{border-color:var(--teal);color:var(--navy)}.dashboard-nav a:hover{color:var(--teal)}#workbook-frame,#system-frame{display:block;width:100%;height:1080px;border:0}#online-panel{padding-bottom:30px}.online-heading{margin-bottom:12px}@media(max-width:920px){.wrap{padding-left:17px;padding-right:17px}}@media(max-width:560px){.dashboard-nav{gap:0 15px}.dashboard-nav a{font-size:13px}.dashboard-nav a[aria-current=page]{font-weight:750}}
 .heading-bar,.session-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.session-bar{color:#e1eaf1;font-size:14px}.session-bar button{background:transparent;border-color:#88a3b8}.session-bar button:hover{background:#294f69}.auth-panel{max-width:470px;padding-top:38px;padding-bottom:28px}.auth-panel .login{max-width:none;padding:23px}.auth-panel form h2{font-size:21px}.auth-panel form button{width:100%;padding:9px 12px}.status-note:empty{display:none}.status-note{margin-bottom:12px;padding:10px 12px;border-radius:5px;background:#e6f1f6}.status-note.error{color:#882a22}.disbursement-sources{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.disbursement-sources a{border:1px solid #b8c9d4;border-radius:5px;padding:6px 11px;color:var(--navy);font-weight:650;text-decoration:none;background:#fff}.disbursement-sources a[aria-current=true]{border-color:var(--teal);background:#e7f3ee;color:#15564a}.report-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}#dashboard-title:focus{outline:none}
-.plan-heading{display:flex;align-items:center;justify-content:space-between;gap:13px;flex-wrap:wrap;margin-bottom:14px}.plan-heading p{margin-top:3px}.secondary{background:#fff;color:var(--navy);border-color:#aec1cd}.secondary:hover{background:#e9f0f4}.plan-search{max-width:450px}#plan-panel{padding-bottom:30px}#plan-editor{max-width:660px}.plan-details{grid-template-columns:repeat(2,minmax(0,1fr))}.wide-field{grid-column:1/-1}.form-error{color:#882a22}.form-error:empty{display:none}@media(max-width:530px){.plan-details{grid-template-columns:1fr}}
+.plan-heading{display:flex;align-items:center;justify-content:space-between;gap:13px;flex-wrap:wrap;margin-bottom:14px}.plan-heading p{margin-top:3px}.secondary{background:#fff;color:var(--navy);border-color:#aec1cd}.secondary:hover{background:#e9f0f4}.table-pager{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.table-pager button{background:#eff5f8;white-space:nowrap}.table-pager button:hover:not(:disabled){background:#e3edf3}.table-pager button:disabled{background:#f2f6f8}
+.plan-search{max-width:450px}#plan-panel{padding-bottom:30px}#plan-editor{max-width:660px}.plan-details{grid-template-columns:repeat(2,minmax(0,1fr))}.wide-field{grid-column:1/-1}.form-error{color:#882a22}.form-error:empty{display:none}@media(max-width:530px){.plan-details{grid-template-columns:1fr}}
 #import-editor{max-width:1080px}.import-count{margin-bottom:7px;font-weight:650;color:var(--navy)}.import-scroll{max-height:370px;margin-top:0;border:1px solid var(--line)}.import-scroll th{position:sticky;top:0}.import-scroll th:nth-child(2){min-width:215px}#import-editor .status-note{margin-bottom:0}#import-errors{max-height:210px;overflow:auto;margin:0;padding-left:25px}
 #members-panel{padding-bottom:30px}.account-invite,.invite-result{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-top:12px}.account-invite label{flex:1 0 min(100%,280px);max-width:460px}.invite-result label{flex:1 0 min(100%,310px);max-width:700px}.invite-status{margin:12px 0 0}#members-panel h3{margin:0;font-size:16px}
 </style>
@@ -88,6 +89,11 @@ summary{cursor:pointer;color:var(--navy);font-size:17px;font-weight:700}.members
         <thead><tr><th>Mã theo dõi</th><th>Công trình</th><th>Đơn vị</th><th>Nguồn vốn</th><th class="num">Đã giao</th><th class="num">Trong tháng</th><th class="num">Lũy kế</th><th id="action-heading" hidden>Cập nhật</th></tr></thead>
         <tbody id="rows"></tbody>
       </table></div>
+      <nav class="table-pager" id="disbursement-pager" aria-label="Phân trang giải ngân" hidden>
+        <button id="disbursement-prev" type="button" class="secondary" aria-controls="rows" disabled>Trang trước</button>
+        <span id="disbursement-page" class="muted" role="status" aria-atomic="true"></span>
+        <button id="disbursement-next" type="button" class="secondary" aria-controls="rows" disabled>Trang sau</button>
+      </nav>
     </section>
   </section>
     </section>
@@ -108,6 +114,11 @@ summary{cursor:pointer;color:var(--navy);font-size:17px;font-weight:700}.members
           <tbody id="plan-rows"></tbody>
         </table></div>
         <p class="muted" id="plan-empty" hidden>Chưa có dòng vốn phù hợp.</p>
+        <nav class="table-pager" id="plan-pager" aria-label="Phân trang kế hoạch vốn" hidden>
+          <button id="plan-prev" type="button" class="secondary" aria-controls="plan-rows" disabled>Trang trước</button>
+          <span id="plan-page" class="muted" role="status" aria-atomic="true"></span>
+          <button id="plan-next" type="button" class="secondary" aria-controls="plan-rows" disabled>Trang sau</button>
+        </nav>
       </section>
     </section>
     <section id="members-panel" class="wrap" aria-labelledby="members-heading" hidden>
@@ -914,6 +925,40 @@ const currentMonth = () => `${year}-${month.value}-01`;
 let session = null, profile = null, allocations = [], disbursements = [], units = new Map(), editing = null;
 let dashboardReady = false, sessionExpiresAt = 0, expiryTimer;
 let unitLevels=new Map(), catalogGeneration=0, pendingLoad=0;
+const rowsPerPage=20;
+const disbursementPager=createPager("disbursement",draw);
+const planPager=createPager("plan",renderPlan);
+
+function createPager(prefix, render) {
+  const controls=byId(prefix+"-pager");
+  const status=byId(prefix+"-page");
+  const previous=byId(prefix+"-prev");
+  const next=byId(prefix+"-next");
+  let page=1;
+  previous.addEventListener("click",()=>{
+    page--;
+    render();
+  });
+  next.addEventListener("click",()=>{
+    page++;
+    render();
+  });
+
+  return {
+    reset() {
+      page=1;
+    },
+    rows(items) {
+      const pages=Math.max(1,Math.ceil(items.length/rowsPerPage));
+      page=Math.max(1,Math.min(page,pages));
+      controls.hidden=pages===1;
+      status.textContent=`Trang ${page} / ${pages}`;
+      previous.disabled=page===1;
+      next.disabled=page===pages;
+      return items.slice((page-1)*rowsPerPage,page*rowsPerPage);
+    }
+  };
+}
 
 for (let i=1; i<=12; i++) {
   const value = String(i).padStart(2,"0");
@@ -961,6 +1006,7 @@ function clearSession() {
     frame.style.height="";
   }
   resetPlanControls();
+  disbursementPager.reset();
   workbookReady=false;
   if(importEditor.open) importEditor.close();
   clearImport();
@@ -1069,7 +1115,7 @@ function draw() {
   byId("rate-basis").textContent=basis ? `Trên ${number.format(basis)} triệu đồng đã giao cho các mã đã báo cáo` : "Cần vốn giao theo quyết định của các mã đã báo cáo";
   byId("coverage").textContent=`${inMonth.length}/${list.length} dòng đã nhập trong tháng · Triệu đồng`;
   byId("action-heading").hidden=profile.role!=="unit";
-  const rows=list.map(a=>{
+  const rows=disbursementPager.rows(list).map(a=>{
     const data=amounts.get(a.id);
     const tr=document.createElement("tr");
     const values=[a.tracking_code,a.title,units.get(a.unit_code)??"—",a.source,validAssigned(a)?number.format(a.assigned):"—",money(data?.current?.amount??null),money(data?.total??null)];
@@ -1159,7 +1205,10 @@ form.addEventListener("submit",async event=>{
 
 byId("cancel").addEventListener("click",()=>entry.close());
 entry.addEventListener("cancel",event=>{if(byId("save").disabled)event.preventDefault();});
-for (const field of [month,unit,source]) field.addEventListener("change",draw);
+for (const field of [month,unit,source]) field.addEventListener("change",()=>{
+  disbursementPager.reset();
+  draw();
+});
 byId("reload").addEventListener("click",async event=>{
   const button=event.currentTarget;
   button.disabled=true;
@@ -1430,7 +1479,7 @@ function renderPlan() {
   if (profile?.role!=="admin") return;
   const query=searchText(planSearch.value.trim());
   const shown=allocations.filter(row=>searchText([row.tracking_code,row.title,units.get(row.unit_code),row.source].join(" ")).includes(query));
-  const table=shown.map(row=>{
+  const table=planPager.rows(shown).map(row=>{
     const tr=document.createElement("tr");
     const values=[row.tracking_code,row.title,units.get(row.unit_code)||"—",row.source,
       number.format(row.planned),row.assigned===null?"—":number.format(row.assigned),row.decision||"—"];
@@ -1481,6 +1530,7 @@ function resetPlanControls() {
   for (const dialog of [planEditor,unitEditor]) if(dialog.open) dialog.close();
   for (const form of [planForm,unitForm]) form.reset();
   planSearch.value="";
+  planPager.reset();
   byId("plan-rows").replaceChildren();
   byId("plan-count").textContent="";
   byId("plan-error").textContent="";
@@ -1529,7 +1579,10 @@ for (const control of ["plan-reload","system-reload"]) byId(control).addEventLis
     if(session===active) handleError(error);
   } finally {button.disabled=false;}
 });
-planSearch.addEventListener("input",renderPlan);
+planSearch.addEventListener("input",()=>{
+  planPager.reset();
+  renderPlan();
+});
 byId("add-unit").addEventListener("click",()=>{
   unitForm.reset();
   byId("unit-error").textContent="";
