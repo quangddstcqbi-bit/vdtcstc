@@ -21,6 +21,7 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,4vw,40px);line-height:1.14;letter-sp
 @media(max-width:920px){.wrap{padding:0 17px}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}.filters button{justify-self:start}}
 @media(max-width:570px){.hero .wrap{display:block}.primary{margin-top:15px}.source{align-items:flex-start;flex-wrap:wrap}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:13px 10px}.kpi{padding:11px 9px}.kpi h3{font-size:13px}.nav{gap:15px}}
 @media print{.hero{background:#fff;color:#000;padding:12px 0}.hero p,.muted{color:#333}.primary,.source button,.filters,.nav,.pager,.search-label,.foot{display:none!important}.card,.kpi{break-inside:avoid}body{background:#fff}.wrap{max-width:none;padding:0}.grid{grid-template-columns:1fr 1fr}}
+.online-link{display:inline-block;margin:0 0 9px;color:#155852;font-weight:700;text-underline-offset:3px}.online-link:focus-visible{outline:3px solid #78a9d4;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -44,6 +45,7 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,4vw,40px);line-height:1.14;letter-sp
     <label>Loại khoản vốn<select id="kind"></select></label>
     <button type="button" class="quiet" id="reset">Xóa bộ lọc</button>
   </div>
+  <a class="online-link" href="./giai-ngan-truc-tuyen.html">Nhập giải ngân trực tuyến</a>
   <nav class="nav" aria-label="Chế độ xem" role="tablist">
     <button type="button" id="overview-tab" role="tab" aria-controls="overview" aria-selected="true">Tổng quan</button>
     <button type="button" id="projects-tab" role="tab" aria-controls="projects" aria-selected="false">Tra cứu dự án</button>
