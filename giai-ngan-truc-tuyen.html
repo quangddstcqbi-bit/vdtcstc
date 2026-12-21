@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://nnzhsrclmottvoxunpeo.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Giải ngân trực tuyến | Vốn đầu tư công 2027</title>
+<style>
+:root{color-scheme:light;--navy:#17364e;--ink:#243544;--muted:#526779;--line:#d9e4eb;--bg:#f2f6f8;--teal:#176c61}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}h1,h2,p{margin:0}h1{font-size:clamp(25px,4vw,37px)}h2{font-size:18px}[hidden]{display:none!important}
+.wrap{max-width:1280px;margin:auto;padding:0 24px}header{padding:25px 0;background:var(--navy);color:#fff}header a{display:inline-block;color:#d3e1ec;margin-bottom:7px}main.wrap{padding-top:17px;padding-bottom:30px}.card{background:white;border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:14px}.login{max-width:420px}.fields,form{display:grid;gap:12px}.fields{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}label{display:grid;gap:4px;color:var(--navy);font-weight:650}
+button,input,select{font:inherit;color:inherit}input,select{width:100%;min-width:0;padding:7px 9px;border:1px solid #a8bccb;border-radius:5px;background:white}button{border:1px solid var(--navy);background:var(--navy);color:white;font-weight:650;border-radius:5px;padding:7px 12px;cursor:pointer}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid #78a9d4;outline-offset:2px}
+.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.actions strong{margin-right:auto}.muted{font-size:13px;color:var(--muted)}#notice:empty{display:none}#notice{margin-bottom:12px;padding:10px 12px;border-radius:5px;background:#e6f1f6}#notice.error, #edit-notice{color:#882a22}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.cards article{border-top:3px solid var(--teal)}.cards strong{display:block;font-size:clamp(16px,2.4vw,29px);overflow-wrap:anywhere}.scroll{overflow:auto;margin-top:10px}table{border-collapse:collapse;width:100%;min-width:920px;font-size:13px;text-align:left}th,td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#e8eff4;white-space:nowrap}.num{text-align:right;font-variant-numeric:tabular-nums}.title{min-width:220px}.small{font-size:13px}
+dialog{max-width:510px;width:calc(100% - 30px);border:1px solid var(--line);border-radius:9px;padding:18px;color:var(--ink)}dialog::backdrop{background:#10263490}
+@media(max-width:560px){.wrap{padding-left:12px;padding-right:12px}.cards{grid-template-columns:1fr}.card{padding:12px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="./">← Dashboard vốn đầu tư công</a><h1>Giải ngân trực tuyến năm 2027</h1></div></header>
+<main class="wrap">
+  <p id="notice" role="status"></p>
+  <form id="login" class="card login">
+    <h2>Đăng nhập</h2>
+    <label>Email<input name="email" type="email" autocomplete="username" required></label>
+    <label>Mật khẩu<input name="password" type="password" autocomplete="current-password" required></label>
+    <div><button type="submit">Đăng nhập</button></div>
+  </form>
+  <section id="report" hidden aria-label="Báo cáo giải ngân">
+    <div class="card actions"><strong id="account"></strong><button id="reload" type="button">Tải lại số liệu</button><button id="logout" type="button">Đăng xuất</button></div>
+    <div class="card fields">
+      <label>Tháng báo cáo<select id="month"></select></label>
+      <label>Đơn vị<select id="unit"></select></label>
+      <label>Nguồn vốn<select id="source"></select></label>
+    </div>
+    <div class="cards" aria-label="Tổng hợp">
+      <article class="card"><h2>Trong tháng</h2><strong id="monthly"></strong><p class="muted">Triệu đồng</p></article>
+      <article class="card"><h2>Lũy kế</h2><strong id="cumulative"></strong><p class="muted">Triệu đồng</p></article>
+      <article class="card"><h2>Tỷ lệ giải ngân</h2><strong id="rate"></strong><p id="rate-basis" class="muted"></p></article>
+    </div>
+    <section class="card">
+      <h2>Công trình theo nguồn vốn</h2>
+      <p id="coverage" class="muted"></p>
+      <div class="scroll"><table>
+        <thead><tr><th>Mã theo dõi</th><th>Công trình</th><th>Đơn vị</th><th>Nguồn vốn</th><th class="num">Đã giao</th><th class="num">Trong tháng</th><th class="num">Lũy kế</th><th id="action-heading" hidden>Cập nhật</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+    </section>
+  </section>
+</main>
+<dialog id="entry">
+  <form id="entry-form">
+    <h2>Nhập giải ngân trong tháng</h2>
+    <p id="entry-context" class="muted"></p>
+    <label>Phát sinh (triệu đồng)<input name="amount" type="number" step="0.001" required></label>
+    <p class="muted">Nhập 0 khi đã xác nhận không phát sinh.</p>
+    <label>Chứng từ hoặc căn cứ<input name="evidence" maxlength="400"></label>
+    <label>Ghi chú<input name="note" maxlength="1000"></label>
+    <p id="edit-notice" class="small" role="alert"></p>
+    <div class="actions"><button id="save" type="submit">Lưu</button><button id="cancel" type="button">Đóng</button></div>
+  </form>
+</dialog>
+<script>
+"use strict";
+const endpoint = "https://nnzhsrclmottvoxunpeo.supabase.co";
+const publishableKey = ""; // Điền khóa sb_publishable_ của dự án khi triển khai.
+const year = 2027;
+const byId = id => document.getElementById(id);
+const login = byId("login"), report = byId("report"), month = byId("month");
+const unit = byId("unit"), source = byId("source"), entry = byId("entry"), form = byId("entry-form");
+const number = new Intl.NumberFormat("vi-VN",{maximumFractionDigits:3});
+const percent = new Intl.NumberFormat("vi-VN",{style:"percent",maximumFractionDigits:1});
+const money = amount => amount === null ? "Chưa nhập" : number.format(amount);
+const currentMonth = () => `${year}-${month.value}-01`;
+let session = null, profile = null, allocations = [], disbursements = [], units = new Map(), editing = null;
+
+for (let i=1; i<=12; i++) {
+  const value = String(i).padStart(2,"0");
+  month.append(new Option(`Tháng ${value}/${year}`,value));
+}
+
+function notice(message, error=false) {
+  byId("notice").textContent = message;
+  byId("notice").classList.toggle("error",error);
+}
+
+async function request(path, options={}) {
+  const headers = { apikey:publishableKey };
+  if (session) headers.Authorization = `Bearer ${session.access_token}`;
+  if (options.body) headers["Content-Type"] = "application/json";
+  const response = await fetch(endpoint+path,{...options,headers,cache:"no-store"});
+  const result = response.status === 204 ? null : await response.json().catch(()=>null);
+  if (!response.ok) {
+    const error = new Error(result?.message || result?.msg || "Không thể kết nối cơ sở dữ liệu.");
+    error.status = response.status;
+    error.code = result?.code;
+    throw error;
+  }
+  return result;
+}
+
+async function records(path) {
+  const rows=[];
+  for (let offset=0; ; offset+=200) {
+    const page = await request(`/rest/v1/${path}&limit=200&offset=${offset}`);
+    if (!Array.isArray(page)) throw new Error("Dữ liệu trả về chưa đúng cấu trúc.");
+    rows.push(...page);
+    if (page.length < 200) return rows;
+  }
+}
+
+function clearSession() {
+  session = profile = editing = null;
+  allocations = disbursements = [];
+  units.clear();
+  byId("account").textContent = "";
+  byId("rows").replaceChildren();
+  unit.replaceChildren();
+  source.replaceChildren();
+  for (const id of ["monthly","cumulative","rate","rate-basis","coverage","entry-context","edit-notice"]) byId(id).textContent="";
+  form.reset();
+  if (entry.open) entry.close();
+  report.hidden = true;
+  login.hidden = false;
+}
+
+function handleError(error) {
+  if (session && error.status === 401) {
+    clearSession();
+    notice("Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.",true);
+    return;
+  }
+  notice(error.message,true);
+}
+
+function options(select, values, label) {
+  const previous=select.value;
+  select.replaceChildren(new Option(label,""),...values.map(([key,text])=>new Option(text,key)));
+  if (values.some(([key])=>key===previous)) select.value=previous;
+}
+
+async function loadData() {
+  const active=session;
+  const [scope,funds,figures]= await Promise.all([
+    records("vdtc_units?select=code,name&order=code"),
+    records(`vdtc_allocations?select=id,tracking_code,title,source,unit_code,planned,assigned,decision&budget_year=eq.${year}&kind=eq.${encodeURIComponent("Dự án")}&order=tracking_code`),
+    records(`vdtc_disbursements?select=allocation_id,month,amount,evidence,note,revision&month=gte.${year}-01-01&month=lt.${year+1}-01-01&order=allocation_id,month`)
+  ]);
+  if (active!==session) return;
+  units=new Map(scope.map(row=>[row.code,row.name]));
+  allocations=funds;
+  disbursements=figures;
+  options(unit,[...units],"Tất cả đơn vị");
+  options(source,[...new Set(funds.map(row=>row.source))].sort().map(name=>[name,name]),"Tất cả nguồn vốn");
+  byId("account").textContent=profile.role==="stc" ? "Sở Tài chính · xem tổng hợp" : units.get(profile.unit_code) || "Đơn vị nhập liệu";
+  draw();
+}
+
+function draw() {
+  const date=currentMonth();
+  const amounts=new Map();
+  for (const row of disbursements) {
+    if (row.month>date) continue;
+    if (!amounts.has(row.allocation_id)) amounts.set(row.allocation_id,{total:0,current:null});
+    const data=amounts.get(row.allocation_id);
+    data.total+=Number(row.amount);
+    if (row.month===date) data.current=row;
+  }
+  const list=allocations.filter(a=>(!unit.value||a.unit_code===unit.value)&&(!source.value||a.source===source.value));
+  const reported=list.filter(a=>amounts.has(a.id));
+  const inMonth=reported.filter(a=>amounts.get(a.id).current!==null);
+  const sum=reported.reduce((total,a)=>total+amounts.get(a.id).total,0);
+  const validAssigned=a=>Boolean(a.decision?.trim())&&Number(a.assigned)>0&&Number(a.assigned)<=Number(a.planned);
+  const basis=reported.length&&reported.every(validAssigned) ? reported.reduce((total,a)=>total+Number(a.assigned),0) : 0;
+  byId("monthly").textContent=inMonth.length ? number.format(inMonth.reduce((total,a)=>total+Number(amounts.get(a.id).current.amount),0)) : "Chưa có số liệu";
+  byId("cumulative").textContent=reported.length ? number.format(sum) : "Chưa có số liệu";
+  byId("rate").textContent=basis ? percent.format(sum/basis) : "Chưa đủ căn cứ";
+  byId("rate-basis").textContent=basis ? `Trên ${number.format(basis)} triệu đồng đã giao cho các mã đã báo cáo` : "Cần vốn giao theo quyết định của các mã đã báo cáo";
+  byId("coverage").textContent=`${inMonth.length}/${list.length} dòng đã nhập trong tháng · Triệu đồng`;
+  byId("action-heading").hidden=profile.role!=="unit";
+  const rows=list.map(a=>{
+    const data=amounts.get(a.id);
+    const tr=document.createElement("tr");
+    const values=[a.tracking_code,a.title,units.get(a.unit_code)??"—",a.source,validAssigned(a)?number.format(a.assigned):"—",money(data?.current?.amount??null),money(data?.total??null)];
+    tr.append(...values.map((value,index)=>{
+      const td=document.createElement("td");
+      td.textContent=value;
+      if(index>=4) td.className="num";
+      if(index===1) td.className="title";
+      return td;
+    }));
+    if (profile.role==="unit") {
+      const td=document.createElement("td"), button=document.createElement("button");
+      button.type="button";
+      button.textContent=data?.current ? "Sửa" : "Nhập";
+      button.setAttribute("aria-label",`${button.textContent} giải ngân ${a.tracking_code}`);
+      button.addEventListener("click",()=>openEntry(a,date,data?.current));
+      td.append(button);
+      tr.append(td);
+    }
+    return tr;
+  });
+  byId("rows").replaceChildren(...rows);
+}
+
+function openEntry(allocation,date,row) {
+  editing={allocation,date,revision:row?.revision??0};
+  byId("entry-context").textContent=`${allocation.tracking_code} · ${allocation.title} · ${date.slice(5,7)}/${year}`;
+  form.elements.amount.value=row?.amount??"";
+  form.elements.evidence.value=row?.evidence??"";
+  form.elements.note.value=row?.note??"";
+  byId("edit-notice").textContent="";
+  entry.showModal();
+}
+
+login.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const button=login.querySelector("button");
+  button.disabled=true;
+  notice("Đang đăng nhập…");
+  try {
+    session=await request("/auth/v1/token?grant_type=password",{
+      method:"POST",body:JSON.stringify({email:login.elements.email.value.trim(),password:login.elements.password.value})
+    });
+    [profile]=await request("/rest/v1/rpc/vdtc_profile",{method:"POST",body:"{}"});
+    if (!profile) throw new Error("Tài khoản chưa được phân quyền theo dõi vốn.");
+    await loadData();
+    login.hidden=true;
+    report.hidden=false;
+    notice("");
+  } catch (error) {
+    clearSession();
+    notice(error.status===400?"Kiểm tra lại email và mật khẩu.":error.message,true);
+  } finally {
+    login.elements.password.value="";
+    button.disabled=false;
+  }
+});
+
+form.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const button=byId("save");
+  button.disabled=byId("cancel").disabled=true;
+  byId("edit-notice").textContent="";
+  try {
+    const row=await request("/rest/v1/rpc/vdtc_save_disbursement",{
+      method:"POST",body:JSON.stringify({
+        p_allocation_id:editing.allocation.id,p_month:editing.date,p_amount:form.elements.amount.value,
+        p_evidence:form.elements.evidence.value.trim(),p_note:form.elements.note.value.trim(),
+        p_expected_revision:editing.revision
+      })
+    });
+    const data=Array.isArray(row)?row[0]:row;
+    disbursements=disbursements.filter(r=>r.allocation_id!==data.allocation_id||r.month!==data.month);
+    disbursements.push(data);
+    entry.close();
+    draw();
+    notice("Đã lưu số giải ngân.");
+  } catch (error) {
+    if (error.status===401) handleError(error);
+    else byId("edit-notice").textContent=error.code==="40001" ?
+      "Dòng vừa được cập nhật. Đóng biểu mẫu và chọn Tải lại số liệu trước khi sửa." : error.message;
+  } finally {
+    button.disabled=byId("cancel").disabled=false;
+  }
+});
+
+byId("cancel").addEventListener("click",()=>entry.close());
+entry.addEventListener("cancel",event=>{if(byId("save").disabled)event.preventDefault();});
+for (const field of [month,unit,source]) field.addEventListener("change",draw);
+byId("reload").addEventListener("click",async event=>{
+  const button=event.currentTarget;
+  button.disabled=true;
+  try {await loadData();notice("Đã tải số liệu mới nhất.");}
+  catch (error) {handleError(error);}
+  finally {button.disabled=false;}
+});
+byId("logout").addEventListener("click",()=>{
+  request("/auth/v1/logout?scope=local",{method:"POST"}).catch(()=>{});
+  clearSession();
+  notice("Đã đăng xuất.");
+});
+if (!publishableKey.startsWith("sb_publishable_")) {
+  login.hidden=true;
+  notice("Trang nhập liệu đang chờ kết nối cơ sở dữ liệu.",true);
+}
+</script>
+</body>
+</html>
