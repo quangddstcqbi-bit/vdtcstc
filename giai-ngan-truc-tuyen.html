@@ -16,8 +16,9 @@ button,input,select{font:inherit;color:inherit}input,select{width:100%;min-width
 dialog{max-width:510px;width:calc(100% - 30px);border:1px solid var(--line);border-radius:9px;padding:18px;color:var(--ink)}dialog::backdrop{background:#10263490}
 @media(max-width:560px){.wrap{padding-left:12px;padding-right:12px}.cards{grid-template-columns:1fr}.card{padding:12px}}
 summary{cursor:pointer;color:var(--navy);font-size:17px;font-weight:700}.members-table{min-width:710px}.members-table select{min-width:120px}
-.wrap{max-width:1320px;padding-left:28px;padding-right:28px}.dashboard-nav{display:flex;flex-wrap:wrap;gap:3px 23px;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--line)}.dashboard-nav a{display:inline-block;padding:11px 0 10px;border-bottom:3px solid transparent;color:var(--muted);font-weight:700;text-decoration:none}.dashboard-nav a[aria-current=page]{border-color:var(--teal);color:var(--navy)}.dashboard-nav a:hover{color:var(--teal)}#workbook-frame{display:block;width:100%;height:1080px;border:0}#online-panel{padding-bottom:30px}.online-heading{margin-bottom:12px}@media(max-width:920px){.wrap{padding-left:17px;padding-right:17px}}@media(max-width:560px){.dashboard-nav{gap:0 15px}.dashboard-nav a{font-size:13px}.dashboard-nav a[aria-current=page]{font-weight:750}}
+.wrap{max-width:1320px;padding-left:28px;padding-right:28px}.dashboard-nav{display:flex;flex-wrap:wrap;gap:3px 23px;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--line)}.dashboard-nav a{display:inline-block;padding:11px 0 10px;border-bottom:3px solid transparent;color:var(--muted);font-weight:700;text-decoration:none}.dashboard-nav a[aria-current=page]{border-color:var(--teal);color:var(--navy)}.dashboard-nav a:hover{color:var(--teal)}#workbook-frame,#system-frame{display:block;width:100%;height:1080px;border:0}#online-panel{padding-bottom:30px}.online-heading{margin-bottom:12px}@media(max-width:920px){.wrap{padding-left:17px;padding-right:17px}}@media(max-width:560px){.dashboard-nav{gap:0 15px}.dashboard-nav a{font-size:13px}.dashboard-nav a[aria-current=page]{font-weight:750}}
 .heading-bar,.session-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.session-bar{color:#e1eaf1;font-size:14px}.session-bar button{background:transparent;border-color:#88a3b8}.session-bar button:hover{background:#294f69}.auth-panel{max-width:470px;padding-top:38px;padding-bottom:28px}.auth-panel .login{max-width:none;padding:23px}.auth-panel form h2{font-size:21px}.auth-panel form button{width:100%;padding:9px 12px}.status-note:empty{display:none}.status-note{margin-bottom:12px;padding:10px 12px;border-radius:5px;background:#e6f1f6}.status-note.error{color:#882a22}.disbursement-sources{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.disbursement-sources a{border:1px solid #b8c9d4;border-radius:5px;padding:6px 11px;color:var(--navy);font-weight:650;text-decoration:none;background:#fff}.disbursement-sources a[aria-current=true]{border-color:var(--teal);background:#e7f3ee;color:#15564a}.report-actions{margin-bottom:10px}#dashboard-title:focus{outline:none}
+.plan-heading{display:flex;align-items:center;justify-content:space-between;gap:13px;flex-wrap:wrap;margin-bottom:14px}.plan-heading p{margin-top:3px}.secondary{background:#fff;color:var(--navy);border-color:#aec1cd}.secondary:hover{background:#e9f0f4}.plan-search{max-width:450px}#plan-panel{padding-bottom:30px}#plan-editor{max-width:660px}.plan-details{grid-template-columns:repeat(2,minmax(0,1fr))}.wide-field{grid-column:1/-1}.form-error{color:#882a22}.form-error:empty{display:none}@media(max-width:530px){.plan-details{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -52,12 +53,15 @@ summary{cursor:pointer;color:var(--navy);font-size:17px;font-weight:700}.members
       <a href="#tong-quan" aria-current="page">Tổng quan</a>
       <a href="#tra-cuu">Tra cứu dự án</a>
       <a href="#giai-ngan">Giải ngân</a>
+      <a id="plan-nav" href="#ke-hoach" hidden>Quản lý kế hoạch vốn</a>
     </nav>
     <div class="wrap"><p id="notice" class="status-note" role="status"></p></div>
-    <nav id="disbursement-sources" class="wrap disbursement-sources" aria-label="Nguồn số liệu giải ngân" hidden>
+    <nav id="disbursement-sources" class="wrap disbursement-sources" aria-label="Nguồn số liệu" hidden>
       <a href="#giai-ngan">Số liệu hệ thống</a>
       <a href="#giai-ngan-excel">Đối chiếu Excel</a>
+      <button id="system-reload" type="button" class="secondary" hidden>Tải lại số liệu</button>
     </nav>
+    <iframe id="system-frame" title="Báo cáo từ số liệu hệ thống" sandbox="allow-scripts" hidden></iframe>
     <iframe id="workbook-frame" title="Dashboard theo dõi từ Excel" sandbox="allow-scripts" hidden></iframe>
     <section id="online-panel" class="wrap" aria-labelledby="online-heading" hidden>
       <h2 id="online-heading" class="online-heading">Giải ngân vốn năm 2027</h2>
@@ -93,6 +97,24 @@ summary{cursor:pointer;color:var(--navy);font-size:17px;font-weight:700}.members
     </section>
   </section>
     </section>
+    <section id="plan-panel" class="wrap" aria-labelledby="plan-heading" hidden>
+      <div class="plan-heading">
+        <div><h2 id="plan-heading">Quản lý kế hoạch vốn 2027</h2><p class="muted" id="plan-count" role="status"></p></div>
+        <div class="actions">
+          <button id="plan-reload" type="button" class="secondary">Tải lại</button>
+          <button id="add-unit" type="button" class="secondary">Thêm đơn vị</button>
+          <button id="add-plan" type="button">Thêm dòng vốn</button>
+        </div>
+      </div>
+      <section class="card">
+        <label class="plan-search">Tìm dòng vốn<input id="plan-search" type="search" placeholder="Mã, công trình hoặc đơn vị"></label>
+        <div class="scroll"><table>
+          <thead><tr><th>Mã</th><th>Công trình hoặc khoản vốn</th><th>Đơn vị</th><th>Nguồn vốn</th><th class="num">Kế hoạch</th><th class="num">Đã giao</th><th>Quyết định</th><th>Cập nhật</th></tr></thead>
+          <tbody id="plan-rows"></tbody>
+        </table></div>
+        <p class="muted" id="plan-empty" hidden>Chưa có dòng vốn phù hợp.</p>
+      </section>
+    </section>
   </section>
 </main>
 <dialog id="entry">
@@ -105,6 +127,40 @@ summary{cursor:pointer;color:var(--navy);font-size:17px;font-weight:700}.members
     <label>Ghi chú<input name="note" maxlength="1000"></label>
     <p id="edit-notice" class="small" role="alert"></p>
     <div class="actions"><button id="save" type="submit">Lưu</button><button id="cancel" type="button">Đóng</button></div>
+  </form>
+</dialog>
+<dialog id="unit-editor">
+  <form id="unit-form">
+    <h2>Thêm đơn vị</h2>
+    <label>Mã đơn vị<input name="code" minlength="1" maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9_\x2D]*" required></label>
+    <label>Tên đơn vị<input name="name" maxlength="250" required></label>
+    <label>Cấp theo dõi<select name="level" required>
+      <option value="">Chọn cấp</option><option>Cấp tỉnh</option><option>Cấp xã</option><option>Đơn vị khác</option>
+    </select></label>
+    <p id="unit-error" class="form-error" role="alert"></p>
+    <div class="actions"><button type="submit">Lưu đơn vị</button><button type="button" class="secondary" id="cancel-unit">Hủy</button></div>
+  </form>
+</dialog>
+<dialog id="plan-editor">
+  <form id="plan-form">
+    <h2 id="plan-editor-title">Thêm dòng vốn</h2>
+    <div class="fields plan-details">
+      <label>Mã theo dõi<input name="tracking_code" maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9_\x2D]*" required></label>
+      <label>Mã dự án dùng chung<input name="project_code" maxlength="60"></label>
+      <label class="wide-field">Tên công trình hoặc khoản vốn<input name="title" maxlength="600" required></label>
+      <label>Nguồn vốn<input name="source" list="plan-funds" maxlength="150" required></label>
+      <label>Loại khoản vốn<select name="kind" required>
+        <option>Dự án</option><option>Chờ phân bổ</option><option>Nhiệm vụ</option><option>Tiết kiệm</option>
+      </select></label>
+      <label class="wide-field">Đơn vị theo dõi<select name="unit_code"></select></label>
+      <label>Vốn kế hoạch (triệu đồng)<input name="planned" type="number" min="0" step="0.001" required></label>
+      <label>Vốn đã giao (triệu đồng)<input name="assigned" type="number" min="0" step="0.001"></label>
+      <label class="wide-field">Số, ngày quyết định giao vốn<input name="decision" maxlength="400"></label>
+    </div>
+    <datalist id="plan-funds"></datalist>
+    <p class="muted">Nếu đã giao vốn, điền cả số tiền và quyết định giao vốn.</p>
+    <p id="plan-error" class="form-error" role="alert"></p>
+    <div class="actions"><button type="submit">Lưu dòng vốn</button><button type="button" class="secondary" id="cancel-plan">Hủy</button></div>
   </form>
 </dialog>
 <template id="excel-workbook-document">
@@ -533,7 +589,13 @@ function overview(rows) {
 
   const dest = byId("local-rows");
   const local = state.local;
-  if (local) {
+  if (state.system) {
+    const localRows=rows.filter(row=>row.level==="Cấp xã");
+    const groups=unique(localRows,"fund");
+    byId("local-title").textContent="Kế hoạch vốn cấp xã";
+    dest.replaceChildren(...groups.map(label=>tableRow([label,money(totals(localRows.filter(row=>row.fund===label)).total)],["","number"])));
+    byId("local-note").textContent=groups.length ? "Theo phạm vi đang chọn · triệu đồng." : "Chưa có dòng vốn cấp xã trong phạm vi này.";
+  } else if (local) {
     const sumRow = tableRow(["Tổng vốn giao cấp xã",money(local.total)],["","number"]);
     sumRow.className="sum";
     dest.replaceChildren(tableRow(["Ngân sách tập trung",money(local.central)],["","number"]),
@@ -659,13 +721,33 @@ period.addEventListener("change",()=>drawDisbursement(activeRows()));
 byId("search").addEventListener("input",()=>{state.page=1;projects(activeRows());});
 byId("prev").addEventListener("click",()=>{state.page--;projects(activeRows());});
 byId("next").addEventListener("click",()=>{state.page++;projects(activeRows());});
-setInput(demoRows,demoLocal,null,demoDisbursement);
+if (window.parent !== window) document.body.style.visibility="hidden";
 
 if (window.parent !== window) {
   window.addEventListener("message", event => {
-    if (event.source !== window.parent || event.data?.type !== "workbook-view") return;
-    const view = event.data.view;
-    if (["overview", "projects", "disbursement"].includes(view)) switchView(view);
+    if (event.source!==window.parent) return;
+    const data=event.data;
+    if (!["overview","projects","disbursement"].includes(data?.view)) return;
+    if (data.type==="system-view" && Array.isArray(data.rows)) {
+      state.system=true;
+      if (data.revision!==state.systemRevision) {
+        state.systemRevision=data.revision;
+        setInput(data.rows,null,null);
+        byId("mode-badge").textContent="Số liệu hệ thống";
+        byId("mode-badge").classList.toggle("real",true);
+        byId("source-label").textContent=data.rows.length?"":"Chưa có dòng vốn được lưu trong phạm vi của anh.";
+        byId("open-file").hidden=true;
+        byId("file-input").hidden=true;
+        byId("demo").hidden=true;
+      }
+    } else if (data.type==="workbook-view") {
+      if (!state.excelReady) {
+        state.excelReady=true;
+        setInput(demoRows,demoLocal,null,demoDisbursement);
+      }
+    } else return;
+    switchView(data.view);
+    document.body.style.visibility="visible";
   });
   new ResizeObserver(() => {
     window.parent.postMessage({type: "workbook-height", height: Math.ceil(document.body.getBoundingClientRect().height)}, "*");
@@ -688,6 +770,7 @@ const money = amount => amount === null ? "Chưa nhập" : number.format(amount)
 const currentMonth = () => `${year}-${month.value}-01`;
 let session = null, profile = null, allocations = [], disbursements = [], units = new Map(), editing = null;
 let dashboardReady = false, sessionExpiresAt = 0, expiryTimer;
+let unitLevels=new Map(), catalogGeneration=0, pendingLoad=0;
 
 for (let i=1; i<=12; i++) {
   const value = String(i).padStart(2,"0");
@@ -730,11 +813,13 @@ function clearSession() {
   clearTimeout(expiryTimer);
   sessionExpiresAt = 0;
   session = profile = editing = null;
-  if (workbookLoaded) {
-    workbookFrame.removeAttribute("srcdoc");
-    workbookFrame.style.height = "";
-    workbookLoaded = false;
+  for (const frame of frames) {
+    frame.removeAttribute("srcdoc");
+    frame.style.height="";
   }
+  resetPlanControls();
+  unitLevels.clear();
+  pendingLoad++;
   byId("notice").textContent = "";
   byId("auth-notice").textContent = "";
   allocations = disbursements = [];
@@ -796,20 +881,25 @@ function options(select, values, label) {
 
 async function loadData() {
   const active=session;
+  const generation=++pendingLoad;
   const [scope,funds,figures]= await Promise.all([
-    records("vdtc_units?select=code,name&order=code"),
-    records(`vdtc_allocations?select=id,tracking_code,title,source,unit_code,planned,assigned,decision&budget_year=eq.${year}&kind=eq.${encodeURIComponent("Dự án")}&order=tracking_code`),
+    records("vdtc_units?select=code,name,level&order=code"),
+    records(`vdtc_allocations?select=id,tracking_code,project_code,title,kind,source,unit_code,planned,assigned,decision,plan_revision&budget_year=eq.${year}&order=tracking_code`),
     records(`vdtc_disbursements?select=allocation_id,month,amount,evidence,note,revision&month=gte.${year}-01-01&month=lt.${year+1}-01-01&order=allocation_id,month`)
   ]);
-  if (active!==session) return;
+  if (active!==session || generation!==pendingLoad) return;
   units=new Map(scope.map(row=>[row.code,row.name]));
-  allocations=funds;
+  unitLevels=new Map(scope.map(row=>[row.code,row.level]));
+  allocations=funds.filter(row=>!isSampleAllocation(row));
+  catalogGeneration++;
   disbursements=figures;
   options(unit,[...units],"Tất cả đơn vị");
-  options(source,[...new Set(funds.map(row=>row.source))].sort().map(name=>[name,name]),"Tất cả nguồn vốn");
+  options(source,[...new Set(allocations.filter(row=>row.kind==="Dự án").map(row=>row.source))].sort().map(name=>[name,name]),"Tất cả nguồn vốn");
   membersPanel.hidden=profile.role!=="admin";
   byId("account").textContent=profile.role==="admin" ? "Quản trị viên · toàn bộ đơn vị" : profile.role==="stc" ? "Sở Tài chính · xem tổng hợp" : units.get(profile.unit_code) || "Đơn vị nhập liệu";
   draw();
+  renderPlan();
+  if (dashboardReady) renderFrame(systemFrame);
 }
 
 function draw() {
@@ -822,7 +912,7 @@ function draw() {
     data.total+=Number(row.amount);
     if (row.month===date) data.current=row;
   }
-  const list=allocations.filter(a=>(!unit.value||a.unit_code===unit.value)&&(!source.value||a.source===source.value));
+  const list=allocations.filter(a=>a.kind==="Dự án"&&(!unit.value||a.unit_code===unit.value)&&(!source.value||a.source===source.value));
   const reported=list.filter(a=>amounts.has(a.id));
   const inMonth=reported.filter(a=>amounts.get(a.id).current!==null);
   const sum=reported.reduce((total,a)=>total+amounts.get(a.id).total,0);
@@ -1075,79 +1165,255 @@ activation.addEventListener("submit",async event=>{
   }
 });
 
-const workbookFrame = byId("workbook-frame");
-const onlinePanel = byId("online-panel");
-const sourceNav = byId("disbursement-sources");
-const dashboardLinks = document.querySelectorAll(".dashboard-nav a");
-const sourceLinks = sourceNav.querySelectorAll("a");
-const workbookViews = new Map([
-  ["#tong-quan", "overview"],
-  ["#tra-cuu", "projects"],
-  ["#giai-ngan-excel", "disbursement"]
-]);
-const systemHash = "#giai-ngan";
-let workbookLoaded = false;
-let activeHash = "#tong-quan";
+const planPanel=byId("plan-panel");
+const planEditor=byId("plan-editor");
+const unitEditor=byId("unit-editor");
+const planForm=byId("plan-form");
+const unitForm=byId("unit-form");
+const planSearch=byId("plan-search");
+let editingPlan=null;
 
-function showWorkbookView() {
-  if (!dashboardReady) return;
-  const view = workbookViews.get(activeHash);
-  if (view) workbookFrame.contentWindow?.postMessage({type: "workbook-view", view}, "*");
+const sampleUnits = new Set(["MAU-TINH","MAU-XA"]);
+const isSampleAllocation = row => (row.tracking_code==="MAU-01" && row.unit_code==="MAU-TINH") ||
+  (row.tracking_code==="MAU-02" && row.unit_code==="MAU-XA");
+const planFunds = ["Ngân sách tập trung","Thu tiền sử dụng đất","Xổ số kiến thiết",
+  "Vốn đầu tư hạ tầng khu kinh tế, khu công nghiệp","Nguồn khác",
+  "Ngân sách trung ương trong nước","Ngân sách trung ương vốn nước ngoài"];
+const searchText = text => String(text??"").toLocaleLowerCase("vi").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d");
+
+function renderPlan() {
+  if (profile?.role!=="admin") return;
+  const query=searchText(planSearch.value.trim());
+  const shown=allocations.filter(row=>searchText([row.tracking_code,row.title,units.get(row.unit_code),row.source].join(" ")).includes(query));
+  const table=shown.map(row=>{
+    const tr=document.createElement("tr");
+    const values=[row.tracking_code,row.title,units.get(row.unit_code)||"—",row.source,
+      number.format(row.planned),row.assigned===null?"—":number.format(row.assigned),row.decision||"—"];
+    for (const [index,value] of values.entries()) {
+      const cell=document.createElement("td");
+      if (index===4||index===5) cell.className="num";
+      cell.textContent=value;
+      tr.append(cell);
+    }
+    const action=document.createElement("td");
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="secondary";
+    button.textContent="Cập nhật";
+    button.setAttribute("aria-label","Cập nhật dòng vốn "+row.tracking_code);
+    button.addEventListener("click",()=>editPlan(row));
+    action.append(button);
+    tr.append(action);
+    return tr;
+  });
+  byId("plan-rows").replaceChildren(...table);
+  byId("plan-count").textContent=shown.length+" / "+allocations.length+" dòng vốn · Triệu đồng";
+  byId("plan-empty").hidden=shown.length>0;
 }
 
-window.addEventListener("message", event => {
-  if (!dashboardReady || event.source !== workbookFrame.contentWindow || event.origin !== "null") return;
-  if (event.data?.type === "workbook-ready") showWorkbookView();
-  if (event.data?.type === "workbook-height" && Number.isFinite(event.data.height) && event.data.height > 0) {
-    workbookFrame.style.height = Math.min(50000, event.data.height + 8) + "px";
+function requirePlanUnit() {
+  planForm.elements.unit_code.required=!editingPlan && planForm.elements.kind.value==="Dự án";
+}
+
+function editPlan(row=null) {
+  editingPlan=row;
+  planForm.reset();
+  byId("plan-error").textContent="";
+  byId("plan-editor-title").textContent=row?"Cập nhật dòng vốn "+row.tracking_code:"Thêm dòng vốn";
+  options(planForm.elements.unit_code,[...units].filter(([code])=>!sampleUnits.has(code)),"Chọn đơn vị");
+  const funds=[...new Set([...planFunds,...allocations.map(item=>item.source)])].sort((a,b)=>a.localeCompare(b,"vi"));
+  byId("plan-funds").replaceChildren(...funds.map(value=>new Option(value,value)));
+  for (const field of ["tracking_code","source","kind","unit_code","project_code","title","planned","assigned","decision"]) {
+    if(row) planForm.elements[field].value=row[field]??"";
+  }
+  for (const field of ["tracking_code","source","kind","unit_code","project_code"]) planForm.elements[field].disabled=Boolean(row);
+  requirePlanUnit();
+  planEditor.showModal();
+}
+
+function resetPlanControls() {
+  editingPlan=null;
+  for (const dialog of [planEditor,unitEditor]) if(dialog.open) dialog.close();
+  for (const form of [planForm,unitForm]) form.reset();
+  planSearch.value="";
+  byId("plan-rows").replaceChildren();
+  byId("plan-count").textContent="";
+  byId("plan-error").textContent="";
+  byId("unit-error").textContent="";
+}
+
+async function submitCatalog(event, dialog, errorId, path, payload, success) {
+  event.preventDefault();
+  if (!dashboardReady || profile?.role!=="admin") return;
+  const active=session;
+  const button=event.currentTarget.querySelector('button[type="submit"]');
+  const cancel=event.currentTarget.querySelector('button[type="button"]');
+  const errorMessage=byId(errorId);
+  button.disabled=cancel.disabled=true;
+  errorMessage.textContent="";
+  try {
+    await request("/rest/v1/rpc/"+path,{method:"POST",body:JSON.stringify(payload)});
+  } catch(error) {
+    if(session!==active) return;
+    if(error.status===401) expireSession();
+    else errorMessage.textContent=error.message;
+    return;
+  } finally {
+    button.disabled=cancel.disabled=false;
+  }
+  if(session!==active) return;
+  dialog.close();
+  try {
+    await loadData();
+    if(session===active) notice(success);
+  } catch(error) {
+    if(session!==active) return;
+    if(error.status===401) expireSession();
+    else notice(success+" Chọn Tải lại để cập nhật bảng.",true);
+  }
+}
+
+for (const control of ["plan-reload","system-reload"]) byId(control).addEventListener("click",async event=>{
+  const button=event.currentTarget;
+  const active=session;
+  button.disabled=true;
+  try {
+    await loadData();
+    if(session===active) notice("Đã cập nhật danh mục.");
+  } catch(error) {
+    if(session===active) handleError(error);
+  } finally {button.disabled=false;}
+});
+planSearch.addEventListener("input",renderPlan);
+byId("add-unit").addEventListener("click",()=>{
+  unitForm.reset();
+  byId("unit-error").textContent="";
+  unitEditor.showModal();
+});
+byId("add-plan").addEventListener("click",()=>editPlan());
+for(const [dialog,editorForm] of [[unitEditor,unitForm],[planEditor,planForm]]) {
+  dialog.addEventListener("cancel",event=>{
+    if(editorForm.querySelector('button[type="submit"]').disabled) event.preventDefault();
+  });
+}
+byId("cancel-unit").addEventListener("click",()=>unitEditor.close());
+byId("cancel-plan").addEventListener("click",()=>planEditor.close());
+planForm.elements.kind.addEventListener("change",requirePlanUnit);
+unitForm.addEventListener("submit",event=>{
+  const f=unitForm.elements;
+  submitCatalog(event,unitEditor,"unit-error","vdtc_add_unit",
+    {p_code:f.code.value.trim(),p_name:f.name.value.trim(),p_level:f.level.value},"Đã lưu đơn vị.");
+});
+planForm.addEventListener("submit",event=>{
+  const f=planForm.elements;
+  const values={budget_year:year,tracking_code:f.tracking_code.value.trim(),title:f.title.value.trim(),
+    source:f.source.value.trim(),kind:f.kind.value,project_code:f.project_code.value.trim()||null,
+    unit_code:f.unit_code.value||null,planned:f.planned.value,assigned:f.assigned.value||null,decision:f.decision.value.trim()||null};
+  submitCatalog(event,planEditor,"plan-error","vdtc_save_plan",
+    {p_entry:values,p_expected_revision:editingPlan?.plan_revision??null},"Đã lưu dòng vốn.");
+});
+
+const workbookFrame=byId("workbook-frame");
+const systemFrame=byId("system-frame");
+const onlinePanel=byId("online-panel");
+const sourceNav=byId("disbursement-sources");
+const dashboardLinks=document.querySelectorAll(".dashboard-nav a");
+const sourceLinks=sourceNav.querySelectorAll("a");
+const excelViews=new Map([
+  ["#tong-quan-excel","overview"],["#tra-cuu-excel","projects"],["#giai-ngan-excel","disbursement"]
+]);
+const views=new Map([
+  ["#tong-quan","overview"],["#tra-cuu","projects"],...excelViews
+]);
+const mainRoutes=new Map([
+  ["#tong-quan-excel","#tong-quan"],["#tra-cuu-excel","#tra-cuu"],["#giai-ngan-excel","#giai-ngan"]
+]);
+const systemHash="#giai-ngan";
+const planHash="#ke-hoach";
+const frames=[workbookFrame,systemFrame];
+let activeHash="#tong-quan";
+
+function renderFrame(frame) {
+  const view=views.get(activeHash);
+  if (!dashboardReady || !view || frame.hidden) return;
+  if (!frame.hasAttribute("srcdoc")) {
+    frame.srcdoc='<!doctype html><html lang="vi">'+byId("excel-workbook-document").innerHTML+"</html>";
+    return;
+  }
+  if (frame===workbookFrame) {
+    frame.contentWindow?.postMessage({type:"workbook-view",view},"*");
+    return;
+  }
+  const rows=allocations.map(row=>{
+    const planned=Number(row.planned);
+    const rawAssigned=row.assigned===null ? null : Number(row.assigned);
+    const assigned=row.decision?.trim() && rawAssigned!==null && rawAssigned>=0 && rawAssigned<=planned &&
+      (row.kind!=="Chờ phân bổ" || rawAssigned===0) ? rawAssigned : null;
+    const status=assigned===null ? "Chưa có số giao hợp lệ" : assigned===planned ? "Đã giao đủ" : "Đã giao một phần";
+    return {id:row.tracking_code,name:row.title,fund:row.source,kind:row.kind,
+      level:unitLevels.get(row.unit_code)||"Chưa xác định",unit:units.get(row.unit_code)||"Chưa phân công",
+      project:row.project_code??"",code:row.project_code??"",current:planned,assigned,
+      decision:row.decision??"",status};
+  });
+  frame.contentWindow?.postMessage({type:"system-view",view,rows,revision:catalogGeneration},"*");
+}
+
+window.addEventListener("message",event=>{
+  if (!dashboardReady || event.origin!=="null") return;
+  const frame=frames.find(candidate=>candidate.contentWindow===event.source);
+  if (!frame || frame.hidden) return;
+  if (event.data?.type==="workbook-ready") renderFrame(frame);
+  if (event.data?.type==="workbook-height" && Number.isFinite(event.data.height) && event.data.height>0) {
+    frame.style.height=Math.min(50000,event.data.height+8)+"px";
   }
 });
 
 function routeDashboard() {
-  if (dashboardReady && Date.now() >= sessionExpiresAt) {
+  if (dashboardReady && Date.now()>=sessionExpiresAt) {
     expireSession();
     return;
   }
-  byId("auth-panel").hidden = dashboardReady;
-  byId("dashboard-app").hidden = !dashboardReady;
-  byId("session-bar").hidden = !dashboardReady;
+  const canManage=dashboardReady && profile?.role==="admin";
+  byId("auth-panel").hidden=dashboardReady;
+  byId("dashboard-app").hidden=!dashboardReady;
+  byId("session-bar").hidden=!dashboardReady;
+  byId("plan-nav").hidden=!canManage;
   if (!dashboardReady) {
-    workbookFrame.hidden = onlinePanel.hidden = sourceNav.hidden = true;
+    workbookFrame.hidden=systemFrame.hidden=onlinePanel.hidden=sourceNav.hidden=planPanel.hidden=true;
     return;
   }
-  const hash = location.hash === "#truc-tuyen" ? systemHash : location.hash;
-  activeHash = hash === systemHash || workbookViews.has(hash) ? hash : "#tong-quan";
-  const isSystem = activeHash === systemHash;
-  const isDisbursement = isSystem || activeHash === "#giai-ngan-excel";
-  workbookFrame.hidden = isSystem;
-  onlinePanel.hidden = !isSystem;
-  sourceNav.hidden = !isDisbursement;
-  const navHash = isDisbursement ? systemHash : activeHash;
+  const hash=location.hash==="#truc-tuyen" ? systemHash : location.hash;
+  activeHash=hash===systemHash || views.has(hash) || (hash===planHash && canManage) ? hash : "#tong-quan";
+  const navHash=mainRoutes.get(activeHash)??activeHash;
+  const isExcel=excelViews.has(activeHash);
+  const isSystemView=views.has(activeHash) && !isExcel;
+  workbookFrame.hidden=!isExcel;
+  systemFrame.hidden=!isSystemView;
+  onlinePanel.hidden=activeHash!==systemHash;
+  planPanel.hidden=activeHash!==planHash;
+  sourceNav.hidden=!planPanel.hidden;
+  if (planPanel.hidden) {
+    sourceLinks[0].setAttribute("href",navHash);
+    sourceLinks[1].setAttribute("href",navHash+"-excel");
+    sourceLinks[isExcel?1:0].setAttribute("aria-current","true");
+    sourceLinks[isExcel?0:1].removeAttribute("aria-current");
+  }
   for (const link of dashboardLinks) {
-    if (link.hash === navHash) link.setAttribute("aria-current", "page");
+    if (link.hash===navHash) link.setAttribute("aria-current","page");
     else link.removeAttribute("aria-current");
   }
-  for (const link of sourceLinks) {
-    if (link.hash === activeHash) link.setAttribute("aria-current", "true");
-    else link.removeAttribute("aria-current");
-  }
-  if (!isSystem) {
-    if (!workbookLoaded) {
-      workbookLoaded = true;
-      workbookFrame.srcdoc = '<!doctype html><html lang="vi">' +
-        byId("excel-workbook-document").innerHTML + "</html>";
-    } else {
-      showWorkbookView();
-    }
-  }
+  byId("system-reload").hidden=!isSystemView;
+  if (isExcel) renderFrame(workbookFrame);
+  if (isSystemView) renderFrame(systemFrame);
+  if (!planPanel.hidden) renderPlan();
 }
-if (invite.get("type") === "invite" || invite.has("error_code")) {
-  history.replaceState(null, "", location.pathname + location.search + systemHash);
+if (invite.get("type")==="invite" || invite.has("error_code")) {
+  history.replaceState(null,"",location.pathname+location.search+systemHash);
 }
-window.addEventListener("hashchange", routeDashboard);
-window.addEventListener("pageshow", routeDashboard);
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && dashboardReady && Date.now() >= sessionExpiresAt) expireSession();
+window.addEventListener("hashchange",routeDashboard);
+window.addEventListener("pageshow",routeDashboard);
+document.addEventListener("visibilitychange",()=>{
+  if (!document.hidden && dashboardReady && Date.now()>=sessionExpiresAt) expireSession();
 });
 routeDashboard();
 </script>
