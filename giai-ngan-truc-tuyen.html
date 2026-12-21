@@ -18,7 +18,7 @@ dialog{max-width:510px;width:calc(100% - 30px);border:1px solid var(--line);bord
 summary{cursor:pointer;color:var(--navy);font-size:17px;font-weight:700}.members-table{min-width:710px}.members-table select{min-width:120px}
 .wrap{max-width:1320px;padding-left:28px;padding-right:28px}.dashboard-nav{display:flex;flex-wrap:wrap;gap:3px 23px;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--line)}.dashboard-nav a{display:inline-block;padding:11px 0 10px;border-bottom:3px solid transparent;color:var(--muted);font-weight:700;text-decoration:none}.dashboard-nav a[aria-current=page]{border-color:var(--teal);color:var(--navy)}.dashboard-nav a:hover{color:var(--teal)}#workbook-frame,#system-frame{display:block;width:100%;height:1080px;border:0}#online-panel{padding-bottom:30px}.online-heading{margin-bottom:12px}@media(max-width:920px){.wrap{padding-left:17px;padding-right:17px}}@media(max-width:560px){.dashboard-nav{gap:0 15px}.dashboard-nav a{font-size:13px}.dashboard-nav a[aria-current=page]{font-weight:750}}
 .heading-bar,.session-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.session-bar{color:#e1eaf1;font-size:14px}.session-bar button{background:transparent;border-color:#88a3b8}.session-bar button:hover{background:#294f69}.auth-panel{max-width:470px;padding-top:38px;padding-bottom:28px}.auth-panel .login{max-width:none;padding:23px}.auth-panel form h2{font-size:21px}.auth-panel form button{width:100%;padding:9px 12px}.status-note:empty{display:none}.status-note{margin-bottom:12px;padding:10px 12px;border-radius:5px;background:#e6f1f6}.status-note.error{color:#882a22}.disbursement-sources{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.disbursement-sources a{border:1px solid #b8c9d4;border-radius:5px;padding:6px 11px;color:var(--navy);font-weight:650;text-decoration:none;background:#fff}.disbursement-sources a[aria-current=true]{border-color:var(--teal);background:#e7f3ee;color:#15564a}.report-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}#dashboard-title:focus{outline:none}
-.plan-heading{display:flex;align-items:center;justify-content:space-between;gap:13px;flex-wrap:wrap;margin-bottom:14px}.plan-heading p{margin-top:3px}.secondary{background:#fff;color:var(--navy);border-color:#aec1cd}.secondary:hover{background:#e9f0f4}.table-pager{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.table-pager button{background:#eff5f8;white-space:nowrap}.table-pager button:hover:not(:disabled){background:#e3edf3}.table-pager button:disabled{background:#f2f6f8}
+.plan-heading{display:flex;align-items:center;justify-content:space-between;gap:13px;flex-wrap:wrap;margin-bottom:14px}.plan-heading p{margin-top:3px}.secondary{background:#fff;color:var(--navy);border-color:#aec1cd}.secondary:hover{background:#e9f0f4}.table-range{margin:6px 0 0;color:var(--navy);font-weight:650}.table-range:empty{display:none}.table-pager{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.table-pager button{background:#eff5f8;white-space:nowrap}.table-pager button:hover:not(:disabled){background:#e3edf3}.table-pager button:disabled{background:#f2f6f8}
 .plan-search{max-width:450px}#plan-panel{padding-bottom:30px}#plan-editor{max-width:660px}.plan-details{grid-template-columns:repeat(2,minmax(0,1fr))}.wide-field{grid-column:1/-1}.form-error{color:#882a22}.form-error:empty{display:none}@media(max-width:530px){.plan-details{grid-template-columns:1fr}}
 #import-editor{max-width:1080px}.import-count{margin-bottom:7px;font-weight:650;color:var(--navy)}.import-scroll{max-height:370px;margin-top:0;border:1px solid var(--line)}.import-scroll th{position:sticky;top:0}.import-scroll th:nth-child(2){min-width:215px}#import-editor .status-note{margin-bottom:0}#import-errors{max-height:210px;overflow:auto;margin:0;padding-left:25px}
 #members-panel{padding-bottom:30px}.account-invite,.invite-result{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-top:12px}.account-invite label{flex:1 0 min(100%,280px);max-width:460px}.invite-result label{flex:1 0 min(100%,310px);max-width:700px}.invite-status{margin:12px 0 0}#members-panel h3{margin:0;font-size:16px}
@@ -85,6 +85,7 @@ summary{cursor:pointer;color:var(--navy);font-size:17px;font-weight:700}.members
     <section class="card">
       <h2>Công trình theo nguồn vốn</h2>
       <p id="coverage" class="muted"></p>
+      <p id="disbursement-range" class="muted table-range"></p>
       <div class="scroll"><table>
         <thead><tr><th>Mã theo dõi</th><th>Công trình</th><th>Đơn vị</th><th>Nguồn vốn</th><th class="num">Đã giao</th><th class="num">Trong tháng</th><th class="num">Lũy kế</th><th id="action-heading" hidden>Cập nhật</th></tr></thead>
         <tbody id="rows"></tbody>
@@ -109,6 +110,7 @@ summary{cursor:pointer;color:var(--navy);font-size:17px;font-weight:700}.members
       </div>
       <section class="card">
         <label class="plan-search">Tìm dòng vốn<input id="plan-search" type="search" placeholder="Mã, công trình hoặc đơn vị"></label>
+        <p id="plan-range" class="muted table-range"></p>
         <div class="scroll"><table>
           <thead><tr><th>Mã</th><th>Công trình hoặc khoản vốn</th><th>Đơn vị</th><th>Nguồn vốn</th><th class="num">Kế hoạch</th><th class="num">Đã giao</th><th>Quyết định</th><th>Cập nhật</th></tr></thead>
           <tbody id="plan-rows"></tbody>
@@ -932,6 +934,7 @@ const planPager=createPager("plan",renderPlan);
 function createPager(prefix, render) {
   const controls=byId(prefix+"-pager");
   const status=byId(prefix+"-page");
+  const range=byId(prefix+"-range");
   const previous=byId(prefix+"-prev");
   const next=byId(prefix+"-next");
   let page=1;
@@ -951,11 +954,14 @@ function createPager(prefix, render) {
     rows(items) {
       const pages=Math.max(1,Math.ceil(items.length/rowsPerPage));
       page=Math.max(1,Math.min(page,pages));
-      controls.hidden=pages===1;
+      const start=(page-1)*rowsPerPage;
+      const end=Math.min(start+rowsPerPage,items.length);
+      controls.hidden=items.length===0;
+      range.textContent=items.length?`Hiển thị ${start+1}–${end} / ${items.length} dòng`:"";
       status.textContent=`Trang ${page} / ${pages}`;
       previous.disabled=page===1;
       next.disabled=page===pages;
-      return items.slice((page-1)*rowsPerPage,page*rowsPerPage);
+      return items.slice(start,end);
     }
   };
 }
