@@ -17,23 +17,21 @@ dialog{max-width:510px;width:calc(100% - 30px);border:1px solid var(--line);bord
 @media(max-width:560px){.wrap{padding-left:12px;padding-right:12px}.cards{grid-template-columns:1fr}.card{padding:12px}}
 summary{cursor:pointer;color:var(--navy);font-size:17px;font-weight:700}.members-table{min-width:710px}.members-table select{min-width:120px}
 .wrap{max-width:1320px;padding-left:28px;padding-right:28px}.dashboard-nav{display:flex;flex-wrap:wrap;gap:3px 23px;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--line)}.dashboard-nav a{display:inline-block;padding:11px 0 10px;border-bottom:3px solid transparent;color:var(--muted);font-weight:700;text-decoration:none}.dashboard-nav a[aria-current=page]{border-color:var(--teal);color:var(--navy)}.dashboard-nav a:hover{color:var(--teal)}#workbook-frame{display:block;width:100%;height:1080px;border:0}#online-panel{padding-bottom:30px}.online-heading{margin-bottom:12px}@media(max-width:920px){.wrap{padding-left:17px;padding-right:17px}}@media(max-width:560px){.dashboard-nav{gap:0 15px}.dashboard-nav a{font-size:13px}.dashboard-nav a[aria-current=page]{font-weight:750}}
+.heading-bar,.session-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.session-bar{color:#e1eaf1;font-size:14px}.session-bar button{background:transparent;border-color:#88a3b8}.session-bar button:hover{background:#294f69}.auth-panel{max-width:470px;padding-top:38px;padding-bottom:28px}.auth-panel .login{max-width:none;padding:23px}.auth-panel form h2{font-size:21px}.auth-panel form button{width:100%;padding:9px 12px}.status-note:empty{display:none}.status-note{margin-bottom:12px;padding:10px 12px;border-radius:5px;background:#e6f1f6}.status-note.error{color:#882a22}.disbursement-sources{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.disbursement-sources a{border:1px solid #b8c9d4;border-radius:5px;padding:6px 11px;color:var(--navy);font-weight:650;text-decoration:none;background:#fff}.disbursement-sources a[aria-current=true]{border-color:var(--teal);background:#e7f3ee;color:#15564a}.report-actions{margin-bottom:10px}#dashboard-title:focus{outline:none}
 </style>
 </head>
 <body>
 <header>
-  <div class="wrap"><h1>Kế hoạch vốn đầu tư công 2027</h1></div>
+  <div class="wrap heading-bar">
+    <h1 id="dashboard-title" tabindex="-1">Kế hoạch vốn đầu tư công 2027</h1>
+    <div id="session-bar" class="session-bar" hidden>
+      <span id="account"></span><button id="logout" type="button">Đăng xuất</button>
+    </div>
+  </div>
 </header>
-<nav class="dashboard-nav wrap" aria-label="Chức năng Dashboard">
-  <a href="#tong-quan" aria-current="page">Tổng quan</a>
-  <a href="#tra-cuu">Tra cứu dự án</a>
-  <a href="#giai-ngan-excel">Giải ngân từ Excel</a>
-  <a href="#truc-tuyen">Giải ngân trực tuyến</a>
-</nav>
 <main>
-  <iframe id="workbook-frame" title="Dashboard theo dõi từ Excel" sandbox="allow-scripts"></iframe>
-  <section id="online-panel" class="wrap" aria-labelledby="online-heading" hidden>
-    <h2 id="online-heading" class="online-heading">Giải ngân trực tuyến năm 2027</h2>
-  <p id="notice" role="status"></p>
+  <section id="auth-panel" class="wrap auth-panel" aria-label="Đăng nhập Dashboard">
+    <p id="auth-notice" class="status-note" role="status"></p>
   <form id="login" class="card login">
     <h2>Đăng nhập</h2>
     <label>Email<input name="email" type="email" autocomplete="username" required></label>
@@ -48,8 +46,23 @@ summary{cursor:pointer;color:var(--navy);font-size:17px;font-weight:700}.members
     <label>Nhập lại mật khẩu<input name="confirmPassword" type="password" autocomplete="new-password" minlength="12" required></label>
     <div><button type="submit">Lưu mật khẩu</button></div>
   </form>
+  </section>
+  <section id="dashboard-app" aria-label="Dashboard vốn đầu tư công" hidden>
+    <nav class="dashboard-nav wrap" aria-label="Chức năng Dashboard">
+      <a href="#tong-quan" aria-current="page">Tổng quan</a>
+      <a href="#tra-cuu">Tra cứu dự án</a>
+      <a href="#giai-ngan">Giải ngân</a>
+    </nav>
+    <div class="wrap"><p id="notice" class="status-note" role="status"></p></div>
+    <nav id="disbursement-sources" class="wrap disbursement-sources" aria-label="Nguồn số liệu giải ngân" hidden>
+      <a href="#giai-ngan">Số liệu hệ thống</a>
+      <a href="#giai-ngan-excel">Đối chiếu Excel</a>
+    </nav>
+    <iframe id="workbook-frame" title="Dashboard theo dõi từ Excel" sandbox="allow-scripts" hidden></iframe>
+    <section id="online-panel" class="wrap" aria-labelledby="online-heading" hidden>
+      <h2 id="online-heading" class="online-heading">Giải ngân vốn năm 2027</h2>
   <section id="report" hidden aria-label="Báo cáo giải ngân">
-    <div class="card actions"><strong id="account"></strong><button id="reload" type="button">Tải lại số liệu</button><button id="logout" type="button">Đăng xuất</button></div>
+    <div class="report-actions"><button id="reload" type="button">Tải lại số liệu</button></div>
 
     <details id="members-panel" class="card" hidden>
       <summary>Phân quyền tài khoản</summary>
@@ -79,6 +92,7 @@ summary{cursor:pointer;color:var(--navy);font-size:17px;font-weight:700}.members
       </table></div>
     </section>
   </section>
+    </section>
   </section>
 </main>
 <dialog id="entry">
@@ -673,6 +687,7 @@ const percent = new Intl.NumberFormat("vi-VN",{style:"percent",maximumFractionDi
 const money = amount => amount === null ? "Chưa nhập" : number.format(amount);
 const currentMonth = () => `${year}-${month.value}-01`;
 let session = null, profile = null, allocations = [], disbursements = [], units = new Map(), editing = null;
+let dashboardReady = false, sessionExpiresAt = 0, expiryTimer;
 
 for (let i=1; i<=12; i++) {
   const value = String(i).padStart(2,"0");
@@ -680,8 +695,9 @@ for (let i=1; i<=12; i++) {
 }
 
 function notice(message, error=false) {
-  byId("notice").textContent = message;
-  byId("notice").classList.toggle("error",error);
+  const status = byId(dashboardReady ? "notice" : "auth-notice");
+  status.textContent = message;
+  status.classList.toggle("error",error);
 }
 
 async function request(path, options={}) {
@@ -710,7 +726,17 @@ async function records(path) {
 }
 
 function clearSession() {
+  dashboardReady = false;
+  clearTimeout(expiryTimer);
+  sessionExpiresAt = 0;
   session = profile = editing = null;
+  if (workbookLoaded) {
+    workbookFrame.removeAttribute("srcdoc");
+    workbookFrame.style.height = "";
+    workbookLoaded = false;
+  }
+  byId("notice").textContent = "";
+  byId("auth-notice").textContent = "";
   allocations = disbursements = [];
   units.clear();
   byId("account").textContent = "";
@@ -725,13 +751,38 @@ function clearSession() {
   form.reset();
   if (entry.open) entry.close();
   report.hidden = true;
+  activation.hidden = true;
+  byId("activation-account").textContent = "";
+  activation.reset();
   login.hidden = false;
+  routeDashboard();
+}
+
+function expireSession() {
+  if (!dashboardReady) return;
+  clearSession();
+  notice("Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.",true);
+}
+
+function startDashboard() {
+  const now = Date.now();
+  const lifetime = Number(session.expires_in) * 1000;
+  const reportedExpiry = Number(session.expires_at) * 1000;
+  sessionExpiresAt = lifetime > 0 && Number.isFinite(lifetime) ? now + lifetime : reportedExpiry;
+  if (Number.isFinite(reportedExpiry) && reportedExpiry > 0) sessionExpiresAt = Math.min(sessionExpiresAt, reportedExpiry);
+  if (!Number.isFinite(sessionExpiresAt) || sessionExpiresAt <= now) throw new Error("Phiên đăng nhập chưa hợp lệ. Vui lòng thử lại.");
+  expiryTimer = setTimeout(expireSession, Math.min(sessionExpiresAt - now, 2147483647));
+  dashboardReady = true;
+  report.hidden = false;
+  login.hidden = true;
+  byId("auth-notice").textContent = "";
+  routeDashboard();
+  byId("dashboard-title").focus();
 }
 
 function handleError(error) {
-  if (session && error.status === 401) {
-    clearSession();
-    notice("Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.",true);
+  if (dashboardReady && error.status === 401) {
+    expireSession();
     return;
   }
   notice(error.message,true);
@@ -828,11 +879,9 @@ login.addEventListener("submit",async event=>{
       method:"POST",body:JSON.stringify({email:login.elements.email.value.trim(),password:login.elements.password.value})
     });
     [profile]=await request("/rest/v1/rpc/vdtc_profile",{method:"POST",body:"{}"});
-    if (!profile) throw new Error("Tài khoản chưa được phân quyền theo dõi vốn.");
+    if (!["unit","stc","admin"].includes(profile?.role)) throw new Error("Tài khoản chưa được phân quyền theo dõi vốn.");
     await loadData();
-    login.hidden=true;
-    report.hidden=false;
-    notice("");
+    startDashboard();
   } catch (error) {
     clearSession();
     notice(error.status===400?"Kiểm tra lại email và mật khẩu.":error.message,true);
@@ -847,6 +896,7 @@ form.addEventListener("submit",async event=>{
   const button=byId("save");
   button.disabled=byId("cancel").disabled=true;
   byId("edit-notice").textContent="";
+  const active=session;
   try {
     const row=await request("/rest/v1/rpc/vdtc_save_disbursement",{
       method:"POST",body:JSON.stringify({
@@ -855,6 +905,7 @@ form.addEventListener("submit",async event=>{
         p_expected_revision:editing.revision
       })
     });
+    if (session!==active) return;
     const data=Array.isArray(row)?row[0]:row;
     disbursements=disbursements.filter(r=>r.allocation_id!==data.allocation_id||r.month!==data.month);
     disbursements.push(data);
@@ -862,6 +913,7 @@ form.addEventListener("submit",async event=>{
     draw();
     notice("Đã lưu số giải ngân.");
   } catch (error) {
+    if (session!==active) return;
     if (error.status===401) handleError(error);
     else byId("edit-notice").textContent=error.code==="40001" ?
       "Dòng vừa được cập nhật. Đóng biểu mẫu và chọn Tải lại số liệu trước khi sửa." : error.message;
@@ -876,14 +928,21 @@ for (const field of [month,unit,source]) field.addEventListener("change",draw);
 byId("reload").addEventListener("click",async event=>{
   const button=event.currentTarget;
   button.disabled=true;
-  try {await loadData();if(membersPanel.open && profile?.role==="admin") await loadMembers();notice("Đã tải số liệu mới nhất.");}
-  catch (error) {handleError(error);}
+  const active=session;
+  try {
+    await loadData();
+    if (session!==active) return;
+    if (membersPanel.open && profile?.role==="admin") await loadMembers();
+    if (session===active) notice("Đã tải số liệu mới nhất.");
+  } catch (error) {if (session===active) handleError(error);}
   finally {button.disabled=false;}
 });
 byId("logout").addEventListener("click",()=>{
   request("/auth/v1/logout?scope=local",{method:"POST"}).catch(()=>{});
   clearSession();
+  login.reset();
   notice("Đã đăng xuất.");
+  login.elements.email.focus();
 });
 if (!publishableKey.startsWith("sb_publishable_")) {
   login.hidden=true;
@@ -1018,23 +1077,26 @@ activation.addEventListener("submit",async event=>{
 
 const workbookFrame = byId("workbook-frame");
 const onlinePanel = byId("online-panel");
+const sourceNav = byId("disbursement-sources");
 const dashboardLinks = document.querySelectorAll(".dashboard-nav a");
+const sourceLinks = sourceNav.querySelectorAll("a");
 const workbookViews = new Map([
   ["#tong-quan", "overview"],
   ["#tra-cuu", "projects"],
   ["#giai-ngan-excel", "disbursement"]
 ]);
-const onlineHash = "#truc-tuyen";
+const systemHash = "#giai-ngan";
 let workbookLoaded = false;
 let activeHash = "#tong-quan";
 
 function showWorkbookView() {
+  if (!dashboardReady) return;
   const view = workbookViews.get(activeHash);
   if (view) workbookFrame.contentWindow?.postMessage({type: "workbook-view", view}, "*");
 }
 
 window.addEventListener("message", event => {
-  if (event.source !== workbookFrame.contentWindow || event.origin !== "null") return;
+  if (!dashboardReady || event.source !== workbookFrame.contentWindow || event.origin !== "null") return;
   if (event.data?.type === "workbook-ready") showWorkbookView();
   if (event.data?.type === "workbook-height" && Number.isFinite(event.data.height) && event.data.height > 0) {
     workbookFrame.style.height = Math.min(50000, event.data.height + 8) + "px";
@@ -1042,16 +1104,34 @@ window.addEventListener("message", event => {
 });
 
 function routeDashboard() {
-  const hash = location.hash;
-  activeHash = hash === onlineHash || workbookViews.has(hash) ? hash : "#tong-quan";
-  const isOnline = activeHash === onlineHash;
-  workbookFrame.hidden = isOnline;
-  onlinePanel.hidden = !isOnline;
+  if (dashboardReady && Date.now() >= sessionExpiresAt) {
+    expireSession();
+    return;
+  }
+  byId("auth-panel").hidden = dashboardReady;
+  byId("dashboard-app").hidden = !dashboardReady;
+  byId("session-bar").hidden = !dashboardReady;
+  if (!dashboardReady) {
+    workbookFrame.hidden = onlinePanel.hidden = sourceNav.hidden = true;
+    return;
+  }
+  const hash = location.hash === "#truc-tuyen" ? systemHash : location.hash;
+  activeHash = hash === systemHash || workbookViews.has(hash) ? hash : "#tong-quan";
+  const isSystem = activeHash === systemHash;
+  const isDisbursement = isSystem || activeHash === "#giai-ngan-excel";
+  workbookFrame.hidden = isSystem;
+  onlinePanel.hidden = !isSystem;
+  sourceNav.hidden = !isDisbursement;
+  const navHash = isDisbursement ? systemHash : activeHash;
   for (const link of dashboardLinks) {
-    if (link.hash === activeHash) link.setAttribute("aria-current", "page");
+    if (link.hash === navHash) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
-  if (!isOnline) {
+  for (const link of sourceLinks) {
+    if (link.hash === activeHash) link.setAttribute("aria-current", "true");
+    else link.removeAttribute("aria-current");
+  }
+  if (!isSystem) {
     if (!workbookLoaded) {
       workbookLoaded = true;
       workbookFrame.srcdoc = '<!doctype html><html lang="vi">' +
@@ -1062,9 +1142,13 @@ function routeDashboard() {
   }
 }
 if (invite.get("type") === "invite" || invite.has("error_code")) {
-  history.replaceState(null, "", location.pathname + location.search + onlineHash);
+  history.replaceState(null, "", location.pathname + location.search + systemHash);
 }
 window.addEventListener("hashchange", routeDashboard);
+window.addEventListener("pageshow", routeDashboard);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && dashboardReady && Date.now() >= sessionExpiresAt) expireSession();
+});
 routeDashboard();
 </script>
 </body>
