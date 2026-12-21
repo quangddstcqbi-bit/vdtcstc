@@ -27,6 +27,14 @@ dialog{max-width:510px;width:calc(100% - 30px);border:1px solid var(--line);bord
     <label>Mật khẩu<input name="password" type="password" autocomplete="current-password" required></label>
     <div><button type="submit">Đăng nhập</button></div>
   </form>
+
+  <form id="activation" class="card login" hidden>
+    <h2>Thiết lập mật khẩu</h2>
+    <p id="activation-account" class="muted"></p>
+    <label>Mật khẩu mới<input name="newPassword" type="password" autocomplete="new-password" minlength="12" required></label>
+    <label>Nhập lại mật khẩu<input name="confirmPassword" type="password" autocomplete="new-password" minlength="12" required></label>
+    <div><button type="submit">Lưu mật khẩu</button></div>
+  </form>
   <section id="report" hidden aria-label="Báo cáo giải ngân">
     <div class="card actions"><strong id="account"></strong><button id="reload" type="button">Tải lại số liệu</button><button id="logout" type="button">Đăng xuất</button></div>
     <div class="card fields">
@@ -285,6 +293,61 @@ if (!publishableKey.startsWith("sb_publishable_")) {
   login.hidden=true;
   notice("Trang nhập liệu đang chờ kết nối cơ sở dữ liệu.",true);
 }
+
+const activation = byId("activation");
+const invite = new URLSearchParams(location.hash.slice(1));
+if (invite.get("type") === "invite" || invite.has("error_code")) {
+  history.replaceState(null, "", location.pathname + location.search);
+}
+if (publishableKey.startsWith("sb_publishable_") && invite.get("type") === "invite") {
+  const accessToken = invite.get("access_token");
+  if (accessToken && /^[\w-]+\.[\w-]+\.[\w-]+$/.test(accessToken)) {
+    login.hidden = true;
+    session = {access_token:accessToken};
+    request("/auth/v1/user").then(user=>{
+      if (!user?.email) throw new Error("Thư mời không còn hiệu lực.");
+      byId("activation-account").textContent = user.email;
+      activation.hidden = false;
+    }).catch(()=>{
+      clearSession();
+      notice("Liên kết mời không còn hiệu lực. Liên hệ quản trị viên để nhận thư mời mới.",true);
+    });
+  } else {
+    notice("Liên kết mời không hợp lệ.",true);
+  }
+} else if (invite.has("error_code")) {
+  notice("Supabase không xác nhận được liên kết. Liên hệ quản trị viên để kiểm tra thư mời.",true);
+}
+activation.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const button=activation.querySelector("button");
+  const password=activation.elements.newPassword.value;
+  if (password!==activation.elements.confirmPassword.value) {
+    notice("Hai ô mật khẩu chưa khớp.",true);
+    return;
+  }
+  button.disabled=true;
+  try {
+    await request("/auth/v1/user",{method:"PUT",body:JSON.stringify({password})});
+    request("/auth/v1/logout?scope=local",{method:"POST"}).catch(()=>{});
+    activation.hidden=true;
+    byId("activation-account").textContent="";
+    clearSession();
+    notice("Đã thiết lập mật khẩu. Anh đăng nhập bằng email và mật khẩu vừa tạo.");
+  } catch (error) {
+    if (error.status===401 || error.status===403) {
+      activation.hidden=true;
+      byId("activation-account").textContent="";
+      clearSession();
+      notice("Liên kết mời đã hết hiệu lực. Liên hệ quản trị viên để nhận thư mời mới.",true);
+    } else {
+      notice("Chưa lưu được mật khẩu. Hãy dùng mật khẩu dài ít nhất 12 ký tự và thử lại.",true);
+    }
+  } finally {
+    activation.reset();
+    button.disabled=false;
+  }
+});
 </script>
 </body>
 </html>
