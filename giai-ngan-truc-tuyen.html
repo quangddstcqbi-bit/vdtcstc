@@ -136,8 +136,8 @@ summary{cursor:pointer;color:var(--navy);font-size:17px;font-weight:700}.members
     </nav>
     <div class="wrap"><p id="notice" class="status-note" role="status"></p></div>
     <nav id="disbursement-sources" class="wrap disbursement-sources" aria-label="Nguồn số liệu" hidden>
-      <a href="#tong-quan">Số liệu hệ thống</a>
-      <a href="#tong-quan-excel">Đối chiếu Excel</a>
+      <a href="#tra-cuu">Số liệu hệ thống</a>
+      <a href="#tra-cuu-excel">Đối chiếu Excel</a>
       <button id="system-reload" type="button" class="secondary" hidden>Tải lại số liệu</button>
     </nav>
     <iframe id="system-frame" title="Báo cáo từ số liệu hệ thống" sandbox="allow-scripts" hidden></iframe>
@@ -2192,13 +2192,13 @@ const sourceNav=byId("disbursement-sources");
 const dashboardLinks=document.querySelectorAll(".dashboard-nav a");
 const sourceLinks=sourceNav.querySelectorAll("a");
 const excelViews=new Map([
-  ["#tong-quan-excel","overview"],["#tra-cuu-excel","projects"]
+  ["#tra-cuu-excel","projects"]
 ]);
 const views=new Map([
   ["#tong-quan","overview"],["#tra-cuu","projects"],...excelViews
 ]);
 const mainRoutes=new Map([
-  ["#tong-quan-excel","#tong-quan"],["#tra-cuu-excel","#tra-cuu"]
+  ["#tra-cuu-excel","#tra-cuu"]
 ]);
 const systemHash="#giai-ngan";
 const planHash="#ke-hoach";
@@ -2268,9 +2268,10 @@ function routeDashboard() {
     workbookFrame.hidden=systemFrame.hidden=onlinePanel.hidden=sourceNav.hidden=planPanel.hidden=membersPanel.hidden=true;
     return;
   }
-  const legacyDisbursement=["#truc-tuyen","#giai-ngan-excel"].includes(location.hash);
-  if(legacyDisbursement) history.replaceState(null,"",location.pathname+location.search+systemHash);
-  const hash=legacyDisbursement?systemHash:location.hash;
+  let hash=location.hash;
+  if (["#truc-tuyen","#giai-ngan-excel"].includes(hash)) hash=systemHash;
+  else if (hash==="#tong-quan-excel") hash="#tong-quan";
+  if (hash!==location.hash) history.replaceState(null,"",location.pathname+location.search+hash);
   const adminRoute=canManage && (hash===planHash || hash===accountsHash);
   activeHash=hash===systemHash || views.has(hash) || adminRoute ? hash : "#tong-quan";
   const navHash=mainRoutes.get(activeHash)??activeHash;
@@ -2283,10 +2284,8 @@ function routeDashboard() {
   const wasAccountsOpen=!membersPanel.hidden;
   membersPanel.hidden=activeHash!==accountsHash;
   if(wasAccountsOpen && membersPanel.hidden) resetAccountInvite();
-  sourceNav.hidden=!views.has(activeHash);
+  sourceNav.hidden=navHash!=="#tra-cuu";
   if (!sourceNav.hidden) {
-    sourceLinks[0].setAttribute("href",navHash);
-    sourceLinks[1].setAttribute("href",navHash+"-excel");
     sourceLinks[isExcel?1:0].setAttribute("aria-current","true");
     sourceLinks[isExcel?0:1].removeAttribute("aria-current");
   }
@@ -2294,7 +2293,7 @@ function routeDashboard() {
     if (link.hash===navHash) link.setAttribute("aria-current","page");
     else link.removeAttribute("aria-current");
   }
-  byId("system-reload").hidden=!isSystemView;
+  byId("system-reload").hidden=sourceNav.hidden || !isSystemView;
   if (isExcel) renderFrame(workbookFrame);
   if (isSystemView) renderFrame(systemFrame);
   if (!planPanel.hidden) renderPlan();
