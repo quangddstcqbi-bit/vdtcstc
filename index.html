@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Dashboard vốn đầu tư công 2027</title>
+<style>
+:root{color-scheme:light;--navy:#17364e;--ink:#243544;--muted:#526779;--line:#d9e4eb;--bg:#f2f6f8;--white:#fff;--teal:#176c61;--amber:#a95420;--slate:#768b9e;--pale:#e7f3ee}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.48 "Segoe UI",system-ui,sans-serif}
+button,input,select{font:inherit}button,select{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #78a9d4;outline-offset:2px}button:disabled{cursor:default;opacity:.45}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,4vw,40px);line-height:1.14;letter-spacing:-.035em}h2{font-size:18px;line-height:1.25;color:var(--navy)}h3{font-size:15px;color:var(--navy)}[hidden]{display:none!important}
+.wrap{max-width:1320px;margin:auto;padding:0 28px}.hero{background:var(--navy);color:#fff;padding:30px 0 28px}.hero .wrap{display:flex;align-items:center;justify-content:space-between;gap:25px}.hero p{margin-top:9px;color:#d3e1ec}.primary{background:#fff;color:var(--navy);border:1px solid #fff;font-weight:700;padding:11px 17px;border-radius:7px;white-space:nowrap}.primary:hover{background:#e6f1f7}.visually-hidden{position:absolute;width:1px;height:1px;clip:rect(0,0,0,0);white-space:nowrap;overflow:hidden}
+.source{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 15px;margin:17px 0 14px}.source-line{display:flex;gap:10px;align-items:center;min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}.mode{background:#fff0d7;color:#783e08;padding:4px 8px;border-radius:4px;font-size:12px;font-weight:700;flex-shrink:0}.mode.real{background:var(--pale);color:#15564a}.muted{color:var(--muted);font-size:13px}.link-button{border:0;background:transparent;color:#225d84;font-weight:700;padding:5px 0;text-align:left;white-space:nowrap}.link-button:hover{text-decoration:underline}.error{border:1px solid #deacad;background:#fff2f1;color:#8b3027;margin-bottom:12px;padding:10px 14px;border-radius:6px}
+.filters{display:grid;grid-template-columns:repeat(4,minmax(140px,1fr)) auto;gap:12px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:13px 14px;margin-bottom:15px;align-items:end}.filters label,.search-label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--navy)}select,input[type=search]{min-width:0;width:100%;border:1px solid #b8c9d4;border-radius:5px;background:#fff;padding:8px 9px;color:var(--ink)}.quiet{background:#eff5f8;border:1px solid #baccd8;color:var(--navy);font-weight:700;border-radius:5px;padding:8px 11px;white-space:nowrap}.quiet:hover{background:#e3edf3}
+.nav{display:flex;gap:20px;border-bottom:1px solid #c9d7e1;margin-bottom:15px}.nav button{border:0;border-bottom:3px solid transparent;background:transparent;color:var(--muted);font-weight:700;padding:9px 2px 10px}.nav button[aria-selected=true]{color:var(--navy);border-bottom-color:var(--teal)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:15px}.kpi{background:#fff;min-width:0;border:1px solid var(--line);border-top:3px solid #3a6988;border-radius:8px;padding:13px 15px}.kpi:nth-child(2){border-top-color:var(--teal)}.kpi:nth-child(3){border-top-color:var(--amber)}.kpi:nth-child(4){border-top-color:var(--slate)}.kpi strong{display:block;font-size:clamp(20px,2.25vw,33px);line-height:1.2;color:var(--navy);margin:6px 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.kpi strong.small{font-size:18px;line-height:1.3}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:15px 16px;margin-bottom:15px;min-width:0}.card h2{margin-bottom:8px}.legend{display:flex;gap:8px 15px;flex-wrap:wrap;margin:10px 0 14px;font-size:12px;color:var(--muted)}.legend span{display:flex;align-items:center;gap:6px}.dot{display:inline-block;width:10px;height:10px;border-radius:2px}.detail{background:var(--teal)}.pending{background:var(--amber)}.other{background:var(--slate)}.barrow{margin-top:12px}.barlabel{display:flex;gap:8px;justify-content:space-between;font-size:13px}.track{width:100%;display:flex;background:#edf2f5;height:14px;border-radius:3px;overflow:hidden;margin-top:5px}.segment{height:100%;flex-shrink:0}
+.scroll{overflow:auto;max-width:100%;position:relative}table{border-collapse:collapse;width:100%;font-size:13px;text-align:left}thead th{background:#e8eff4;color:var(--navy);font-weight:700;vertical-align:bottom}th,td{padding:8px 9px;border-bottom:1px solid #e3ebf0;vertical-align:top}.number{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.sum{color:var(--navy);font-weight:700;background:#edf5f3}.status{min-width:116px}.wide{min-width:215px}.project-table{min-width:995px}.project-table td:first-child{white-space:nowrap}.project-table td:nth-child(2){min-width:240px;max-width:380px}.project-table td:nth-child(3){min-width:150px}.project-table td:nth-child(4){min-width:155px}.subhead{margin-bottom:8px}.report-top{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:12px}.report-top .search-label{width:min(100%,420px)}.pager{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}.foot{padding:0 0 22px;color:var(--muted);font-size:12px}.nowrap{white-space:nowrap}.empty{padding:13px 0;font-size:13px;color:var(--muted)}.assigned-info{font-variant-numeric:tabular-nums}
+@media(max-width:920px){.wrap{padding:0 17px}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}.filters button{justify-self:start}}
+@media(max-width:570px){.hero .wrap{display:block}.primary{margin-top:15px}.source{align-items:flex-start;flex-wrap:wrap}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:13px 10px}.kpi{padding:11px 9px}.kpi h3{font-size:13px}.nav{gap:15px}}
+@media print{.hero{background:#fff;color:#000;padding:12px 0}.hero p,.muted{color:#333}.primary,.source button,.filters,.nav,.pager,.search-label,.foot{display:none!important}.card,.kpi{break-inside:avoid}body{background:#fff}.wrap{max-width:none;padding:0}.grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div><h1>Kế hoạch vốn đầu tư công 2027</h1><p>Theo dõi nguồn vốn, đơn vị và danh mục dự án</p></div>
+    <button class="primary" type="button" id="open-file">Mở file Excel</button>
+    <input type="file" id="file-input" class="visually-hidden" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="Chọn file Excel theo dõi vốn">
+  </div>
+</header>
+<main class="wrap">
+  <div class="source">
+    <div class="source-line"><span class="mode" id="mode-badge">Dữ liệu giả lập</span><span id="source-label" class="muted" aria-live="polite">Mở file Excel trên máy để xem số liệu của anh.</span></div>
+    <button class="link-button" type="button" id="demo">Xem dữ liệu mẫu</button>
+  </div>
+  <p id="error" class="error" role="alert" hidden></p>
+  <div class="filters" aria-label="Bộ lọc dữ liệu">
+    <label>Nguồn vốn<select id="fund"></select></label>
+    <label>Cấp theo dõi<select id="level"></select></label>
+    <label>Đơn vị<select id="unit"></select></label>
+    <label>Loại khoản vốn<select id="kind"></select></label>
+    <button type="button" class="quiet" id="reset">Xóa bộ lọc</button>
+  </div>
+  <nav class="nav" aria-label="Chế độ xem" role="tablist">
+    <button type="button" id="overview-tab" role="tab" aria-controls="overview" aria-selected="true">Tổng quan</button>
+    <button type="button" id="projects-tab" role="tab" aria-controls="projects" aria-selected="false">Tra cứu dự án</button>
+  </nav>
+  <section id="overview" role="tabpanel" aria-labelledby="overview-tab">
+    <div class="kpis" aria-label="Chỉ tiêu vốn, đơn vị triệu đồng">
+      <article class="kpi"><h3>Tổng vốn theo dõi</h3><strong id="k-total"></strong><p class="muted" id="k-records"></p></article>
+      <article class="kpi"><h3>Vốn có danh mục dự án</h3><strong id="k-project"></strong><p class="muted" id="k-projects"></p></article>
+      <article class="kpi"><h3>Vốn chờ phân bổ</h3><strong id="k-pending"></strong><p class="muted" id="k-ratio"></p></article>
+      <article class="kpi"><h3>Đã giao theo quyết định</h3><strong id="k-assigned"></strong><p class="muted" id="k-documents"></p></article>
+    </div>
+    <div class="grid">
+      <section class="card" aria-labelledby="chart-title">
+        <h2 id="chart-title">Tình trạng phân bổ theo nguồn</h2>
+        <p class="muted">Đơn vị tính triệu đồng</p>
+        <div class="legend"><span><i class="dot detail"></i>Có danh mục dự án</span><span><i class="dot pending"></i>Chờ phân bổ</span><span><i class="dot other"></i>Nhiệm vụ và tiết kiệm</span></div>
+        <div id="chart"></div>
+      </section>
+      <section class="card" aria-labelledby="pending-title">
+        <h2 id="pending-title">Khoản chờ phân bổ lớn nhất</h2>
+        <div class="scroll"><table><thead><tr><th>Khoản vốn</th><th class="number">Triệu đồng</th></tr></thead><tbody id="pending-rows"></tbody></table></div>
+        <p class="empty" id="pending-empty" hidden>Phạm vi đang chọn không có khoản chờ phân bổ.</p>
+      </section>
+    </div>
+    <div class="grid">
+      <section class="card" aria-labelledby="fund-title">
+        <h2 id="fund-title">Chi tiết nguồn vốn</h2>
+        <div class="scroll"><table><thead><tr><th>Nguồn vốn</th><th class="number">Tổng (triệu đồng)</th><th class="number">Chờ phân bổ</th></tr></thead><tbody id="fund-rows"></tbody></table></div>
+      </section>
+      <section class="card" aria-labelledby="local-title">
+        <h2 id="local-title">Vốn giao cấp xã theo Phụ lục III</h2>
+        <div class="scroll"><table><thead><tr><th>Khoản vốn</th><th class="number">Triệu đồng</th></tr></thead><tbody id="local-rows"></tbody></table></div>
+        <p id="local-note" class="muted" style="margin-top:10px"></p>
+      </section>
+    </div>
+  </section>
+  <section class="card" id="projects" role="tabpanel" aria-labelledby="projects-tab" hidden>
+    <div class="report-top">
+      <div><h2 class="subhead">Danh mục dự án và khoản vốn</h2><p id="result-count" class="muted" aria-live="polite"></p></div>
+      <label class="search-label">Tìm dự án, mã hoặc đơn vị<input type="search" id="search" placeholder="Nhập từ khóa"></label>
+    </div>
+    <div class="scroll"><table class="project-table">
+      <thead><tr><th>Mã theo dõi</th><th>Dự án hoặc khoản vốn</th><th>Đơn vị</th><th>Nguồn vốn</th><th class="number">Vốn theo dõi</th><th class="number">Đã giao</th><th>Tình trạng</th></tr></thead>
+      <tbody id="projects-rows"></tbody>
+    </table></div>
+    <p class="empty" id="results-empty" hidden>Không tìm thấy dòng vốn phù hợp.</p>
+    <div class="pager"><button class="quiet" id="prev" type="button">Trang trước</button><span id="page-count" class="muted"></span><button class="quiet" id="next" type="button">Trang sau</button></div>
+  </section>
+  <footer class="foot">Số tiền hiển thị theo triệu đồng. Tệp Excel được xử lý trên thiết bị đang mở trang.</footer>
+</main>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const format = new Intl.NumberFormat("vi-VN", {maximumFractionDigits: 3});
+const percent = new Intl.NumberFormat("vi-VN", {style: "percent", maximumFractionDigits: 1});
+const collator = new Intl.Collator("vi");
+const tidy = s => String(s ?? "").trim().replace(/\s+/g, " ");
+const normalized = s => tidy(s).toLocaleLowerCase("vi").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+const number = v => {
+  if (v === null || v === undefined || typeof v === "string" && !v.trim()) return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+};
+const money = n => n === null ? "—" : format.format(n);
+const provincial = "Ngân sách tỉnh";
+const central = "Ngân sách trung ương";
+const pendingKind = "Chờ phân bổ";
+const demoRows = [
+  {id:"M-01", name:"Cải tạo đường kết nối A", fund:"Ngân sách tập trung", kind:"Dự án", level:"Cấp tỉnh", unit:"Đơn vị mẫu A", project:"M-01", current:12000, assigned:7000, decision:"Quyết định mẫu", status:"Đã giao một phần"},
+  {id:"M-02", name:"Sửa chữa cầu dân sinh B", fund:"Thu tiền sử dụng đất", kind:"Dự án", level:"Cấp xã", unit:"Đơn vị mẫu B", project:"M-02", current:6800, assigned:null, status:"Chưa có số giao"},
+  {id:"M-03", name:"Vốn còn chờ giao chi tiết", fund:"Ngân sách trung ương trong nước", kind:pendingKind, level:"Chưa ghi đơn vị", unit:"Chưa ghi đơn vị", current:23000, assigned:null, status:"Chưa có số giao"},
+  {id:"M-04", name:"Cải tạo đường kết nối A", fund:"Ngân sách trung ương vốn nước ngoài", kind:"Dự án", level:"Cấp tỉnh", unit:"Đơn vị mẫu A", project:"M-01", current:7200, assigned:null, status:"Chưa có số giao"},
+  {id:"M-05", name:"Vốn chờ bố trí công trình hoàn thành", fund:"Thu tiền sử dụng đất", kind:pendingKind, level:"Chưa ghi đơn vị", unit:"Chưa ghi đơn vị", current:3500, assigned:null, status:"Chưa có số giao"},
+  {id:"M-06", name:"Dự toán tiết kiệm", fund:"Thu tiền sử dụng đất", kind:"Tiết kiệm", level:"Chưa ghi đơn vị", unit:"Chưa ghi đơn vị", current:1800, assigned:null, status:"Chưa có số giao"},
+  {id:"M-07", name:"Xây dựng phòng học C", fund:"Xổ số kiến thiết", kind:"Dự án", level:"Cấp xã", unit:"Đơn vị mẫu C", project:"M-07", current:7200, assigned:7200, decision:"Quyết định mẫu", status:"Đã giao đủ"}
+];
+const demoLocal = {central:5400, land:12000, total:17400, units:3};
+const family = row => normalized(row.fund).startsWith("ngan sach trung uong") ? central : provincial;
+const state = {rows:demoRows, local:demoLocal, page:1, view:"overview", real:false};
+const filters = {fund:byId("fund"), level:byId("level"), unit:byId("unit"), kind:byId("kind")};
+const pageSize = 16;
+
+// Read only the XML parts required for a local XLSX. No remote code is loaded.
+class WorkbookZip {
+  constructor(buffer) {
+    this.bytes = new Uint8Array(buffer);
+    this.view = new DataView(buffer);
+    this.entries = new Map();
+    const end = this.findDirectoryEnd();
+    if (this.u16(end + 4) || this.u16(end + 6)) throw new Error("Tệp Excel được chia thành nhiều phần.");
+    let pos = this.u32(end + 16);
+    const count = this.u16(end + 10);
+    if (count > 2500) throw new Error("Tệp Excel có quá nhiều thành phần.");
+    for (let i = 0; i < count; i++) {
+      if (pos + 46 > this.bytes.length || this.u32(pos) !== 0x02014b50) throw new Error("Cấu trúc tệp Excel không hợp lệ.");
+      const nameLen = this.u16(pos + 28);
+      const nameEnd = pos + 46 + nameLen;
+      const name = new TextDecoder().decode(this.bytes.subarray(pos + 46, nameEnd));
+      this.entries.set(name, {method:this.u16(pos + 10), flags:this.u16(pos + 8), compressed:this.u32(pos + 20),
+        size:this.u32(pos + 24), offset:this.u32(pos + 42)});
+      pos = nameEnd + this.u16(pos + 30) + this.u16(pos + 32);
+    }
+  }
+  u16(offset) { return this.view.getUint16(offset, true); }
+  u32(offset) { return this.view.getUint32(offset, true); }
+  findDirectoryEnd() {
+    const length = this.bytes.length;
+    for (let pos = length - 22; pos >= Math.max(0, length - 65557); pos--) {
+      if (this.u32(pos) === 0x06054b50 && pos + 22 + this.u16(pos + 20) === length) return pos;
+    }
+    throw new Error("Không đọc được định dạng Excel. Hãy dùng tệp .xlsx.");
+  }
+  async xml(name, optional = false) {
+    const entry = this.entries.get(name);
+    if (!entry) {
+      if (optional) return null;
+      throw new Error("Tệp Excel thiếu thành phần cần thiết.");
+    }
+    const limit = 24 * 1024 * 1024;
+    const {offset, size, flags, method, compressed} = entry;
+    if (size > limit || flags & 1 || offset + 30 > this.bytes.length || this.u32(offset) !== 0x04034b50) {
+      throw new Error("Không thể mở tệp Excel có mật khẩu hoặc dữ liệu vượt giới hạn.");
+    }
+    const start = offset + 30 + this.u16(offset + 26) + this.u16(offset + 28);
+    if (start + compressed > this.bytes.length) throw new Error("Tệp Excel bị thiếu dữ liệu.");
+    const content = this.bytes.subarray(start, start + compressed);
+    let decoded;
+    if (method === 0) {
+      if (content.length !== size) throw new Error("Kích thước dữ liệu Excel không khớp.");
+      decoded = new TextDecoder().decode(content);
+    } else if (method === 8) {
+      if (typeof DecompressionStream !== "function") throw new Error("Hãy mở dashboard bằng phiên bản Chrome, Edge, Firefox hoặc Safari mới.");
+      const reader = new Blob([content]).stream().pipeThrough(new DecompressionStream("deflate-raw")).getReader();
+      const decoder = new TextDecoder();
+      let bytesRead = 0;
+      let text = "";
+      for (;;) {
+        const result = await reader.read();
+        if (result.done) break;
+        bytesRead += result.value.byteLength;
+        if (bytesRead > limit || bytesRead > size) {
+          await reader.cancel();
+          throw new Error("Kích thước dữ liệu Excel không khớp.");
+        }
+        text += decoder.decode(result.value, {stream:true});
+      }
+      if (bytesRead !== size) throw new Error("Kích thước dữ liệu Excel không khớp.");
+      decoded = text + decoder.decode();
+    } else throw new Error("Kiểu nén tệp Excel chưa được hỗ trợ.");
+    if (/<!DOCTYPE/i.test(decoded)) throw new Error("Tệp Excel chứa cấu trúc XML không được hỗ trợ.");
+    const doc = new DOMParser().parseFromString(decoded, "application/xml");
+    if (doc.getElementsByTagName("parsererror").length) throw new Error("Không đọc được dữ liệu trong tệp Excel.");
+    return doc;
+  }
+}
+const tags = (node, name) => Array.from(node.getElementsByTagNameNS("*", name));
+const firstTag = (node, name) => tags(node, name)[0];
+const stringValue = node => tags(node, "t").map(t => t.textContent).join("");
+function rowsFrom(doc, strings) {
+  return tags(doc, "row").map(n => {
+    const cells = {};
+    for (const c of Array.from(n.children).filter(x => x.localName === "c")) {
+      const col = c.getAttribute("r")?.match(/^[A-Z]+/)?.[0];
+      if (!col) continue;
+      const type = c.getAttribute("t");
+      const raw = firstTag(c, "v")?.textContent;
+      if (type === "s") cells[col] = strings[Number(raw)] ?? "";
+      else if (type === "inlineStr") cells[col] = stringValue(c);
+      else if (type === "e" || raw === undefined) cells[col] = "";
+      else if (type === "str" || type === "d") cells[col] = raw;
+      else cells[col] = number(raw);
+    }
+    return {index:Number(n.getAttribute("r")), cells};
+  });
+}
+function parseTracker(rows) {
+  const head = rows.find(row => tidy(row.cells.B) === "Mã theo dõi" && tidy(row.cells.D) === "Nguồn vốn");
+  if (!head) throw new Error("Không tìm thấy bảng Theo dõi vốn 2027 đúng cấu trúc.");
+  const seen = new Set();
+  const result = [];
+  for (const {index,cells:c} of rows) {
+    if (index <= head.index || !tidy(c.B) || !tidy(c.C) || !tidy(c.D) || !tidy(c.E)) continue;
+    const id = tidy(c.B);
+    if (seen.has(id)) throw new Error(`Mã theo dõi bị trùng: ${id}.`);
+    seen.add(id);
+    const kind = tidy(c.E);
+    const current = number(c.G) ?? number(c.H) ?? number(c.F);
+    if (current === null || current < 0) throw new Error(`Thiếu số vốn hợp lệ ở mã ${id}.`);
+    const entered = number(c.J);
+    const decision = tidy(c.K);
+    const assigned = decision && entered !== null && entered >= 0 && entered <= current &&
+      !(kind === pendingKind && entered > 0) ? entered : null;
+    let status = "Chưa có số giao";
+    if (assigned !== null) status = assigned === 0 ? "Đã ghi nhận 0" : assigned === current ? "Đã giao đủ" : "Đã giao một phần";
+    else if ((entered !== null && !decision) || (decision && entered === null)) status = "Thiếu số vốn hoặc quyết định";
+    else if (entered !== null) status = kind === pendingKind ? "Cần tách dòng đã giao" : "Kiểm tra số đã giao";
+    result.push({id, name:tidy(c.C), fund:tidy(c.D), kind, level:tidy(c.Y) || "Chưa ghi đơn vị",
+      unit:tidy(c.Z) || tidy(c.P) || "Chưa ghi đơn vị", owner:tidy(c.P), code:tidy(c.S),
+      project:tidy(c.AA), current, assigned, decision, status});
+  }
+  if (!result.length) throw new Error("Bảng theo dõi chưa có dòng vốn để hiển thị.");
+  return result;
+}
+function parseLocal(rows) {
+  const detail = rows.filter(({cells:c}) => /^PL III!E\d+$/i.test(tidy(c.I)) && tidy(c.B));
+  if (!detail.length) return null;
+  const localCentral = detail.reduce((n, r) => n + (number(r.cells.C) ?? 0), 0);
+  const land = detail.reduce((n, r) => n + (number(r.cells.D) ?? 0), 0);
+  return {central:localCentral, land, total:localCentral+land,
+    units:detail.filter(({cells:c}) => !normalized(c.B).startsWith("thu tien")).length};
+}
+async function openWorkbook(file) {
+  if (!/\.xlsx$/i.test(file.name) || file.size > 25*1024*1024) throw new Error("Hãy chọn tệp .xlsx có dung lượng tối đa 25 MB.");
+  const zip = new WorkbookZip(await file.arrayBuffer());
+  const [book, rels, shared] = await Promise.all([zip.xml("xl/workbook.xml"),zip.xml("xl/_rels/workbook.xml.rels"),zip.xml("xl/sharedStrings.xml",true)]);
+  const paths = new Map(tags(rels,"Relationship").filter(rel => rel.getAttribute("TargetMode") !== "External")
+    .map(rel => [rel.getAttribute("Id"),rel.getAttribute("Target").replace(/^\/?xl\//,"")]));
+  const strings = shared ? tags(shared,"si").map(stringValue) : [];
+  async function sheet(name, required) {
+    const info = tags(book,"sheet").find(s => tidy(s.getAttribute("name")) === name);
+    if (!info && !required) return [];
+    if (!info) throw new Error(`Thiếu sheet “${name}”. Hãy chọn file Theo_doi_von_nam_2027.xlsx.`);
+    const id = info.getAttribute("r:id") || Array.from(info.attributes).find(x => x.localName === "id" && x.prefix)?.value;
+    const target = paths.get(id);
+    if (!target || !/^worksheets\/[a-z0-9_.-]+\.xml$/i.test(target)) throw new Error("Không tìm thấy phần dữ liệu của sheet.");
+    return rowsFrom(await zip.xml("xl/"+target),strings);
+  }
+  const [master, local] = await Promise.all([sheet("Theo dõi vốn 2027",true),sheet("Xã, phường, đặc khu",false)]);
+  return {rows:parseTracker(master),local:parseLocal(local)};
+}
+
+function make(tag, text, classes) {
+  const element = document.createElement(tag);
+  if (text !== undefined) element.textContent = text;
+  if (classes) element.className = classes;
+  return element;
+}
+function option(select, label, vals) {
+  const prev = select.value;
+  select.replaceChildren(new Option(label,""), ...vals.map(v => new Option(v,v)));
+  if (vals.includes(prev)) select.value = prev;
+}
+function unique(rows, field) {
+  return [...new Set(rows.map(r => r[field]).filter(Boolean))].sort(collator.compare);
+}
+function populate() {
+  option(filters.fund,"Tất cả nguồn",[provincial,central,...unique(state.rows,"fund")]);
+  option(filters.level,"Tất cả cấp",unique(state.rows,"level"));
+  option(filters.kind,"Tất cả loại",unique(state.rows,"kind"));
+  listUnits();
+}
+function matchFund(row) {
+  const fund = filters.fund.value;
+  return !fund || fund === family(row) || fund === row.fund;
+}
+function listUnits() {
+  const rows = state.rows.filter(r => matchFund(r) && (!filters.level.value || r.level === filters.level.value));
+  option(filters.unit,"Tất cả đơn vị",unique(rows,"unit"));
+}
+function activeRows() {
+  return state.rows.filter(r => matchFund(r) && (!filters.level.value || r.level === filters.level.value) &&
+    (!filters.unit.value || r.unit === filters.unit.value) && (!filters.kind.value || r.kind === filters.kind.value));
+}
+function totals(rows) {
+  const out = {total:0,detail:0,pending:0,other:0,assigned:0,documents:0};
+  for (const row of rows) {
+    out.total += row.current;
+    const field = row.kind === "Dự án" ? "detail" : row.kind === pendingKind ? "pending" : "other";
+    out[field] += row.current;
+    if (row.assigned !== null && row.assigned !== undefined) {
+      out.assigned += row.assigned;
+      out.documents++;
+    }
+  }
+  return out;
+}
+function tableRow(cells, classes = []) {
+  const tr = make("tr");
+  for (let i=0;i<cells.length;i++) tr.append(make("td",cells[i],classes[i]));
+  return tr;
+}
+function overview(rows) {
+  const t = totals(rows);
+  byId("k-total").textContent = money(t.total);
+  byId("k-records").textContent = `${rows.length} dòng vốn · triệu đồng`;
+  byId("k-project").textContent = money(t.detail);
+  byId("k-projects").textContent = `${new Set(rows.filter(r=>r.kind==="Dự án").map(r=>r.project || r.id)).size} dự án · triệu đồng`;
+  byId("k-pending").textContent = money(t.pending);
+  byId("k-ratio").textContent = t.total ? `${percent.format(t.pending/t.total)} tổng vốn` : "Triệu đồng";
+  byId("k-assigned").textContent = t.documents ? money(t.assigned) : "Chưa có số liệu";
+  byId("k-assigned").classList.toggle("small",!t.documents);
+  byId("k-documents").textContent = t.documents ? `${t.documents} dòng có căn cứ · triệu đồng` : "Chờ nhập số vốn và quyết định";
+
+  const chartEl = byId("chart");
+  chartEl.replaceChildren();
+  const bars = [provincial,central].map(label => [label,totals(rows.filter(r => family(r) === label))]);
+  const max = Math.max(1,...bars.map(x => x[1].total));
+  for (const [label,vals] of bars) {
+    const top = make("div",undefined,"barlabel");
+    top.append(make("span",label),make("strong",money(vals.total)));
+    const track = make("div",undefined,"track");
+    track.setAttribute("role","img");
+    track.setAttribute("aria-label",`${label}: ${money(vals.detail)} có danh mục, ${money(vals.pending)} chờ phân bổ, ${money(vals.other)} nhiệm vụ và tiết kiệm`);
+    for (const k of ["detail","pending","other"]) {
+      const segment = make("div",undefined,`segment ${k}`);
+      segment.style.width = `${100*vals[k]/max}%`;
+      track.append(segment);
+    }
+    const bar = make("div",undefined,"barrow");
+    bar.append(top,track);
+    chartEl.append(bar);
+  }
+
+  const waiting = rows.filter(r => r.kind === pendingKind).sort((x,y) => y.current-x.current || collator.compare(x.name,y.name)).slice(0,5);
+  byId("pending-rows").replaceChildren(...waiting.map(row=>tableRow([row.name,money(row.current)],["wide","number"])));
+  byId("pending-empty").hidden = waiting.length > 0;
+  const source = unique(rows,"fund").map(label=>[label,totals(rows.filter(r=>r.fund===label))]);
+  byId("fund-rows").replaceChildren(...source.map(([label,v])=>tableRow([label,money(v.total),money(v.pending)],["","number","number"])));
+  const sum = tableRow(["Tổng theo phạm vi đang chọn",money(t.total),money(t.pending)],["","number","number"]);
+  sum.className="sum";
+  byId("fund-rows").append(sum);
+
+  const dest = byId("local-rows");
+  const local = state.local;
+  if (local) {
+    const sumRow = tableRow(["Tổng vốn giao cấp xã",money(local.total)],["","number"]);
+    sumRow.className="sum";
+    dest.replaceChildren(tableRow(["Ngân sách tập trung",money(local.central)],["","number"]),
+      tableRow(["Thu tiền sử dụng đất",money(local.land)],["","number"]),sumRow);
+    byId("local-note").textContent = `${local.units} đơn vị có chi tiết. Theo dõi riêng với dự toán trong bản 15.12 và bộ lọc phía trên.`;
+  } else {
+    dest.replaceChildren();
+    byId("local-note").textContent = "Tệp đang mở chưa có bảng Phụ lục III để đối chiếu.";
+  }
+}
+function projects(rows) {
+  const query = normalized(byId("search").value);
+  const list = rows.filter(row => !query || normalized([row.name,row.id,row.unit,row.owner,row.code].join(" ")).includes(query));
+  const last = Math.max(1, Math.ceil(list.length/pageSize));
+  state.page = Math.min(state.page,last);
+  const page = list.slice((state.page-1)*pageSize,state.page*pageSize);
+  byId("result-count").textContent = `${list.length} dòng phù hợp · Số vốn tính bằng triệu đồng`;
+  byId("projects-rows").replaceChildren(...page.map(row => {
+    const tr = tableRow([row.id,row.name,row.unit,row.fund,money(row.current),money(row.assigned),row.status],
+      ["","","","","number","number","status"]);
+    if (row.decision) tr.lastElementChild.title = row.decision;
+    return tr;
+  }));
+  byId("results-empty").hidden = list.length > 0;
+  byId("page-count").textContent = `Trang ${state.page} / ${last}`;
+  byId("prev").disabled = state.page === 1;
+  byId("next").disabled = state.page === last;
+}
+function redraw() {
+  const rows = activeRows();
+  overview(rows);
+  projects(rows);
+}
+function setInput(rows, local, fileName) {
+  state.rows = rows;
+  state.local = local;
+  state.real = !!fileName;
+  clearFilters();
+  byId("mode-badge").textContent = fileName ? "Tệp đang mở" : "Dữ liệu giả lập";
+  byId("mode-badge").classList.toggle("real",state.real);
+  byId("source-label").textContent = fileName || "Mở file Excel trên máy để xem số liệu của anh.";
+  byId("error").hidden = true;
+}
+function clearFilters() {
+  for (const selector of Object.values(filters)) selector.value = "";
+  byId("search").value = "";
+  state.page = 1;
+  populate();
+  redraw();
+}
+function switchView(view) {
+  state.view = view;
+  for (const key of ["overview","projects"]) {
+    byId(key).hidden = view !== key;
+    byId(key+"-tab").setAttribute("aria-selected",String(view === key));
+  }
+}
+byId("open-file").addEventListener("click",()=>byId("file-input").click());
+byId("file-input").addEventListener("change",async event=>{
+  const input = event.target;
+  const file = input.files?.[0];
+  if (!file) return;
+  const button = byId("open-file");
+  button.disabled = true;
+  button.textContent = "Đang đọc Excel";
+  byId("error").hidden = true;
+  try {
+    const result = await openWorkbook(file);
+    setInput(result.rows,result.local,file.name);
+  } catch (err) {
+    byId("error").textContent = err instanceof Error ? err.message : "Không đọc được file Excel.";
+    byId("error").hidden = false;
+  } finally {
+    input.value = "";
+    button.disabled = false;
+    button.textContent = "Mở file Excel";
+  }
+});
+byId("reset").addEventListener("click",clearFilters);
+byId("demo").addEventListener("click",()=>setInput(demoRows,demoLocal,null));
+for (const [key,selector] of Object.entries(filters)) selector.addEventListener("change",()=>{
+  if (key==="fund" || key==="level") listUnits();
+  state.page=1;
+  redraw();
+});
+for (const key of ["overview","projects"]) byId(key+"-tab").addEventListener("click",()=>switchView(key));
+byId("search").addEventListener("input",()=>{state.page=1;projects(activeRows());});
+byId("prev").addEventListener("click",()=>{state.page--;projects(activeRows());});
+byId("next").addEventListener("click",()=>{state.page++;projects(activeRows());});
+setInput(demoRows,demoLocal,null);
+</script>
+</body>
+</html>
