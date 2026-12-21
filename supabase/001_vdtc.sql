@@ -166,9 +166,9 @@ grant execute on function vdtc_private.vdtc_save_disbursement(uuid,date,numeric,
 create function public.vdtc_profile()
 returns table (role text, unit_code text)
 language sql stable security invoker set search_path = ''
-as $
+as $$
   select role, unit_code from vdtc_private.vdtc_profile();
-$;
+$$;
 revoke all on function public.vdtc_profile() from public, anon, authenticated;
 grant execute on function public.vdtc_profile() to authenticated;
 
@@ -177,11 +177,11 @@ create function public.vdtc_save_disbursement(
   p_evidence text, p_note text, p_expected_revision integer
 ) returns public.vdtc_disbursements
 language sql security invoker set search_path = ''
-as $
+as $$
   select * from vdtc_private.vdtc_save_disbursement(
     p_allocation_id, p_month, p_amount, p_evidence, p_note, p_expected_revision
   );
-$;
+$$;
 revoke all on function public.vdtc_save_disbursement(uuid,date,numeric,text,text,integer)
   from public, anon, authenticated;
 grant execute on function public.vdtc_save_disbursement(uuid,date,numeric,text,text,integer)
