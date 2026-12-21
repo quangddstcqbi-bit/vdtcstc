@@ -16,6 +16,7 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,4vw,40px);line-height:1.14;letter-sp
 .nav{display:flex;gap:20px;border-bottom:1px solid #c9d7e1;margin-bottom:15px}.nav button{border:0;border-bottom:3px solid transparent;background:transparent;color:var(--muted);font-weight:700;padding:9px 2px 10px}.nav button[aria-selected=true]{color:var(--navy);border-bottom-color:var(--teal)}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:15px}.kpi{background:#fff;min-width:0;border:1px solid var(--line);border-top:3px solid #3a6988;border-radius:8px;padding:13px 15px}.kpi:nth-child(2){border-top-color:var(--teal)}.kpi:nth-child(3){border-top-color:var(--amber)}.kpi:nth-child(4){border-top-color:var(--slate)}.kpi strong{display:block;font-size:clamp(20px,2.25vw,33px);line-height:1.2;color:var(--navy);margin:6px 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.kpi strong.small{font-size:18px;line-height:1.3}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:15px 16px;margin-bottom:15px;min-width:0}.card h2{margin-bottom:8px}.legend{display:flex;gap:8px 15px;flex-wrap:wrap;margin:10px 0 14px;font-size:12px;color:var(--muted)}.legend span{display:flex;align-items:center;gap:6px}.dot{display:inline-block;width:10px;height:10px;border-radius:2px}.detail{background:var(--teal)}.pending{background:var(--amber)}.other{background:var(--slate)}.barrow{margin-top:12px}.barlabel{display:flex;gap:8px;justify-content:space-between;font-size:13px}.track{width:100%;display:flex;background:#edf2f5;height:14px;border-radius:3px;overflow:hidden;margin-top:5px}.segment{height:100%;flex-shrink:0}
+.disbursement-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.month-filter{width:min(100%,220px)}.notice{background:#eef5f9;border:1px solid #ccdeeb;border-radius:6px;padding:10px 14px;color:var(--navy);margin-bottom:14px}
 .scroll{overflow:auto;max-width:100%;position:relative}table{border-collapse:collapse;width:100%;font-size:13px;text-align:left}thead th{background:#e8eff4;color:var(--navy);font-weight:700;vertical-align:bottom}th,td{padding:8px 9px;border-bottom:1px solid #e3ebf0;vertical-align:top}.number{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.sum{color:var(--navy);font-weight:700;background:#edf5f3}.status{min-width:116px}.wide{min-width:215px}.project-table{min-width:995px}.project-table td:first-child{white-space:nowrap}.project-table td:nth-child(2){min-width:240px;max-width:380px}.project-table td:nth-child(3){min-width:150px}.project-table td:nth-child(4){min-width:155px}.subhead{margin-bottom:8px}.report-top{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:12px}.report-top .search-label{width:min(100%,420px)}.pager{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}.foot{padding:0 0 22px;color:var(--muted);font-size:12px}.nowrap{white-space:nowrap}.empty{padding:13px 0;font-size:13px;color:var(--muted)}.assigned-info{font-variant-numeric:tabular-nums}
 @media(max-width:920px){.wrap{padding:0 17px}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}.filters button{justify-self:start}}
 @media(max-width:570px){.hero .wrap{display:block}.primary{margin-top:15px}.source{align-items:flex-start;flex-wrap:wrap}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:13px 10px}.kpi{padding:11px 9px}.kpi h3{font-size:13px}.nav{gap:15px}}
@@ -46,6 +47,7 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,4vw,40px);line-height:1.14;letter-sp
   <nav class="nav" aria-label="Chế độ xem" role="tablist">
     <button type="button" id="overview-tab" role="tab" aria-controls="overview" aria-selected="true">Tổng quan</button>
     <button type="button" id="projects-tab" role="tab" aria-controls="projects" aria-selected="false">Tra cứu dự án</button>
+    <button type="button" id="disbursement-tab" role="tab" aria-controls="disbursement" aria-selected="false">Giải ngân</button>
   </nav>
   <section id="overview" role="tabpanel" aria-labelledby="overview-tab">
     <div class="kpis" aria-label="Chỉ tiêu vốn, đơn vị triệu đồng">
@@ -91,6 +93,26 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,4vw,40px);line-height:1.14;letter-sp
     <p class="empty" id="results-empty" hidden>Không tìm thấy dòng vốn phù hợp.</p>
     <div class="pager"><button class="quiet" id="prev" type="button">Trang trước</button><span id="page-count" class="muted"></span><button class="quiet" id="next" type="button">Trang sau</button></div>
   </section>
+  <section id="disbursement" role="tabpanel" aria-labelledby="disbursement-tab" hidden>
+    <div class="report-top">
+      <div><h2 class="subhead">Giải ngân vốn năm 2027</h2><p id="disbursement-count" class="muted" aria-live="polite"></p></div>
+      <label class="search-label month-filter">Tháng báo cáo<select id="period"></select></label>
+    </div>
+    <p id="disbursement-notice" class="notice" hidden></p>
+    <div class="kpis disbursement-kpis" aria-label="Chỉ tiêu giải ngân">
+      <article class="kpi"><h3>Giải ngân trong tháng</h3><strong id="d-current"></strong><p class="muted" id="d-current-caption"></p></article>
+      <article class="kpi"><h3>Lũy kế giải ngân</h3><strong id="d-cumulative"></strong><p class="muted" id="d-cumulative-caption"></p></article>
+      <article class="kpi"><h3>Tỷ lệ giải ngân</h3><strong id="d-rate"></strong><p class="muted" id="d-rate-caption"></p></article>
+    </div>
+    <div class="card">
+      <h2>Công trình và nguồn vốn đã có số liệu giải ngân</h2>
+      <div class="scroll"><table class="project-table">
+        <thead><tr><th>Mã theo dõi</th><th>Công trình / dự án</th><th>Đơn vị</th><th>Nguồn vốn</th><th class="number">Trong tháng</th><th class="number">Lũy kế</th><th class="number">Vốn đã giao</th><th class="number">Tỷ lệ</th></tr></thead>
+        <tbody id="disbursement-rows"></tbody>
+      </table></div>
+      <p class="empty" id="disbursement-empty" hidden>Phạm vi đang chọn chưa có số giải ngân đến tháng này.</p>
+    </div>
+  </section>
   <footer class="foot">Số tiền hiển thị theo triệu đồng. Tệp Excel được xử lý trên thiết bị đang mở trang.</footer>
 </main>
 <script>
@@ -120,10 +142,17 @@ const demoRows = [
   {id:"M-07", name:"Xây dựng phòng học C", fund:"Xổ số kiến thiết", kind:"Dự án", level:"Cấp xã", unit:"Đơn vị mẫu C", project:"M-07", current:7200, assigned:7200, decision:"Quyết định mẫu", status:"Đã giao đủ"}
 ];
 const demoLocal = {central:5400, land:12000, total:17400, units:3};
+const demoDisbursement = {entries:[
+  {id:"M-01",month:1,amount:1250},
+  {id:"M-01",month:2,amount:800},
+  {id:"M-07",month:2,amount:2000}
+]};
 const family = row => normalized(row.fund).startsWith("ngan sach trung uong") ? central : provincial;
-const state = {rows:demoRows, local:demoLocal, page:1, view:"overview", real:false};
+const state = {rows:demoRows, local:demoLocal, disbursement:demoDisbursement, page:1, view:"overview", real:false};
 const filters = {fund:byId("fund"), level:byId("level"), unit:byId("unit"), kind:byId("kind")};
 const pageSize = 16;
+const period = byId("period");
+period.replaceChildren(...Array.from({length:12},(_,i)=>new Option(`Tháng ${String(i+1).padStart(2,"0")}/2027`,String(i+1))));
 
 // Read only the XML parts required for a local XLSX. No remote code is loaded.
 class WorkbookZip {
@@ -204,18 +233,20 @@ const stringValue = node => tags(node, "t").map(t => t.textContent).join("");
 function rowsFrom(doc, strings) {
   return tags(doc, "row").map(n => {
     const cells = {};
+    const invalid = new Set();
     for (const c of Array.from(n.children).filter(x => x.localName === "c")) {
       const col = c.getAttribute("r")?.match(/^[A-Z]+/)?.[0];
       if (!col) continue;
       const type = c.getAttribute("t");
       const raw = firstTag(c, "v")?.textContent;
+      if (type === "e" || type === "b") invalid.add(col);
       if (type === "s") cells[col] = strings[Number(raw)] ?? "";
       else if (type === "inlineStr") cells[col] = stringValue(c);
       else if (type === "e" || raw === undefined) cells[col] = "";
       else if (type === "str" || type === "d") cells[col] = raw;
       else cells[col] = number(raw);
     }
-    return {index:Number(n.getAttribute("r")), cells};
+    return {index:Number(n.getAttribute("r")), cells, invalid};
   });
 }
 function parseTracker(rows) {
@@ -254,6 +285,34 @@ function parseLocal(rows) {
   return {central:localCentral, land, total:localCentral+land,
     units:detail.filter(({cells:c}) => !normalized(c.B).startsWith("thu tien")).length};
 }
+function monthOf(value) {
+  if (typeof value === "number") {
+    const date = new Date(Date.UTC(1899,11,30)+value*86400000);
+    return date.getUTCFullYear() === 2027 ? date.getUTCMonth()+1 : 0;
+  }
+  const m = tidy(value).match(/^2027-(0?[1-9]|1[0-2])$/) || tidy(value).match(/^(0?[1-9]|1[0-2])\/2027$/);
+  return m ? Number(m[1]) : 0;
+}
+function parseDisbursement(rows, projects) {
+  const head = rows.find(({cells:c})=>tidy(c.B)==="Kỳ giải ngân"&&tidy(c.C)==="Mã theo dõi"&&tidy(c.G)==="Giải ngân phát sinh (triệu đồng)");
+  if (!head) throw new Error("Không nhận diện được cột kỳ, mã theo dõi và giải ngân trên sheet Giải ngân 2027.");
+  const allowed = new Set(projects.filter(r=>r.kind==="Dự án").map(r=>r.id));
+  const seen = new Set();
+  const entries = [];
+  for (const {index,cells:c,invalid} of rows) {
+    if (index <= head.index || (!invalid.has("G") && !tidy(c.G))) continue;
+    const id = tidy(c.C);
+    const month = monthOf(c.B);
+    const amount = invalid.has("G") ? null : number(c.G);
+    if (!allowed.has(id)) throw new Error(`Dòng ${index}: mã theo dõi giải ngân chưa khớp danh mục dự án.`);
+    if (!month || amount === null) throw new Error(`Dòng ${index}: kiểm tra kỳ và số giải ngân phát sinh.`);
+    const key = `${id}:${month}`;
+    if (seen.has(key)) throw new Error(`Dòng ${index}: mã ${id} đã có số giải ngân tháng ${month}/2027.`);
+    seen.add(key);
+    entries.push({id,month,amount});
+  }
+  return {entries};
+}
 async function openWorkbook(file) {
   if (!/\.xlsx$/i.test(file.name) || file.size > 25*1024*1024) throw new Error("Hãy chọn tệp .xlsx có dung lượng tối đa 25 MB.");
   const zip = new WorkbookZip(await file.arrayBuffer());
@@ -263,15 +322,23 @@ async function openWorkbook(file) {
   const strings = shared ? tags(shared,"si").map(stringValue) : [];
   async function sheet(name, required) {
     const info = tags(book,"sheet").find(s => tidy(s.getAttribute("name")) === name);
-    if (!info && !required) return [];
+    if (!info && !required) return null;
     if (!info) throw new Error(`Thiếu sheet “${name}”. Hãy chọn file Theo_doi_von_nam_2027.xlsx.`);
     const id = info.getAttribute("r:id") || Array.from(info.attributes).find(x => x.localName === "id" && x.prefix)?.value;
     const target = paths.get(id);
     if (!target || !/^worksheets\/[a-z0-9_.-]+\.xml$/i.test(target)) throw new Error("Không tìm thấy phần dữ liệu của sheet.");
     return rowsFrom(await zip.xml("xl/"+target),strings);
   }
-  const [master, local] = await Promise.all([sheet("Theo dõi vốn 2027",true),sheet("Xã, phường, đặc khu",false)]);
-  return {rows:parseTracker(master),local:parseLocal(local)};
+  const [master, local, disburse] = await Promise.all([
+    sheet("Theo dõi vốn 2027",true),sheet("Xã, phường, đặc khu",false),sheet("Giải ngân 2027",false)
+  ]);
+  const rows = parseTracker(master);
+  let disbursement = null;
+  if (disburse) {
+    try {disbursement = parseDisbursement(disburse,rows);}
+    catch (err) {disbursement = {entries:[],error:err.message};}
+  }
+  return {rows,local:parseLocal(local??[]),disbursement};
 }
 
 function make(tag, text, classes) {
@@ -396,14 +463,53 @@ function projects(rows) {
   byId("prev").disabled = state.page === 1;
   byId("next").disabled = state.page === last;
 }
+function drawDisbursement(rows) {
+  const d = state.disbursement;
+  const notice = byId("disbursement-notice");
+  notice.hidden = !!d && !d.error;
+  notice.textContent = d?.error || "Tệp đang mở chưa có sheet Giải ngân 2027. Hãy chọn bản Excel có bảng nhập giải ngân.";
+  const month = Number(period.value) || 1;
+  const projectRows = rows.filter(r=>r.kind==="Dự án");
+  const lookup = new Map(projectRows.map(r=>[r.id,r]));
+  const amounts = new Map();
+  for (const entry of d?.entries??[]) {
+    if (entry.month>month || !lookup.has(entry.id)) continue;
+    if (!amounts.has(entry.id)) amounts.set(entry.id,{current:null,cumulative:0});
+    const sum = amounts.get(entry.id);
+    sum.cumulative += entry.amount;
+    if (entry.month===month) sum.current = entry.amount;
+  }
+  const report = [...amounts].map(([id,v])=>({...lookup.get(id),...v}))
+    .sort((a,b)=>b.cumulative-a.cumulative || collator.compare(a.name,b.name));
+  const thisMonth = report.filter(r=>r.current!==null);
+  const current = thisMonth.length ? thisMonth.reduce((n,r)=>n+r.current,0) : null;
+  const cumulative = report.length ? report.reduce((n,r)=>n+r.cumulative,0) : null;
+  const hasBasis = report.length>0 && report.every(r=>r.assigned!==null && r.assigned>0);
+  const basis = hasBasis ? report.reduce((n,r)=>n+r.assigned,0) : null;
+  for (const [id,val] of [["d-current",current===null?"Chưa có số liệu":money(current)],["d-cumulative",cumulative===null?"Chưa có số liệu":money(cumulative)],["d-rate",basis===null?"Chưa đủ căn cứ":percent.format(cumulative/basis)]]) {
+    byId(id).textContent = val;
+    byId(id).classList.toggle("small",val.startsWith("Chưa"));
+  }
+  byId("d-current-caption").textContent = `${thisMonth.length} dòng đã nhập trong tháng · triệu đồng`;
+  byId("d-cumulative-caption").textContent = `Đến hết tháng ${String(month).padStart(2,"0")}/2027 · triệu đồng`;
+  byId("d-rate-caption").textContent = basis===null ? "Cần số vốn giao theo quyết định của các mã đã nhập giải ngân" : `Trên ${money(basis)} triệu đồng vốn đã giao của các mã đã nhập giải ngân`;
+  byId("disbursement-count").textContent = `${report.length} / ${projectRows.length} dòng dự án có số liệu · Đơn vị tính triệu đồng`;
+  byId("disbursement-rows").replaceChildren(...report.map(r=>tableRow(
+    [r.id,r.name,r.unit,r.fund,money(r.current),money(r.cumulative),money(r.assigned),r.assigned>0?percent.format(r.cumulative/r.assigned):"—"],
+    ["","","","","number","number","number","number"])));
+  byId("disbursement-empty").hidden = report.length>0;
+}
 function redraw() {
   const rows = activeRows();
   overview(rows);
   projects(rows);
+  drawDisbursement(rows);
 }
-function setInput(rows, local, fileName) {
+function setInput(rows, local, fileName, disbursement = null) {
   state.rows = rows;
   state.local = local;
+  state.disbursement = disbursement;
+  period.value = String(Math.max(1,...(disbursement?.entries??[]).map(r=>r.month)));
   state.real = !!fileName;
   clearFilters();
   byId("mode-badge").textContent = fileName ? "Tệp đang mở" : "Dữ liệu giả lập";
@@ -420,7 +526,7 @@ function clearFilters() {
 }
 function switchView(view) {
   state.view = view;
-  for (const key of ["overview","projects"]) {
+  for (const key of ["overview","projects","disbursement"]) {
     byId(key).hidden = view !== key;
     byId(key+"-tab").setAttribute("aria-selected",String(view === key));
   }
@@ -436,7 +542,7 @@ byId("file-input").addEventListener("change",async event=>{
   byId("error").hidden = true;
   try {
     const result = await openWorkbook(file);
-    setInput(result.rows,result.local,file.name);
+    setInput(result.rows,result.local,file.name,result.disbursement);
   } catch (err) {
     byId("error").textContent = err instanceof Error ? err.message : "Không đọc được file Excel.";
     byId("error").hidden = false;
@@ -447,17 +553,18 @@ byId("file-input").addEventListener("change",async event=>{
   }
 });
 byId("reset").addEventListener("click",clearFilters);
-byId("demo").addEventListener("click",()=>setInput(demoRows,demoLocal,null));
+byId("demo").addEventListener("click",()=>setInput(demoRows,demoLocal,null,demoDisbursement));
 for (const [key,selector] of Object.entries(filters)) selector.addEventListener("change",()=>{
   if (key==="fund" || key==="level") listUnits();
   state.page=1;
   redraw();
 });
-for (const key of ["overview","projects"]) byId(key+"-tab").addEventListener("click",()=>switchView(key));
+for (const key of ["overview","projects","disbursement"]) byId(key+"-tab").addEventListener("click",()=>switchView(key));
+period.addEventListener("change",()=>drawDisbursement(activeRows()));
 byId("search").addEventListener("input",()=>{state.page=1;projects(activeRows());});
 byId("prev").addEventListener("click",()=>{state.page--;projects(activeRows());});
 byId("next").addEventListener("click",()=>{state.page++;projects(activeRows());});
-setInput(demoRows,demoLocal,null);
+setInput(demoRows,demoLocal,null,demoDisbursement);
 </script>
 </body>
 </html>
