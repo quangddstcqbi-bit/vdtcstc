@@ -90,17 +90,17 @@ create policy vdtc_disbursement_read on public.vdtc_disbursements
     exists (select 1 from public.vdtc_allocations a where a.id = allocation_id)
   );
 
-create function public.vdtc_profile()
+create function vdtc_private.vdtc_profile()
 returns table (role text, unit_code text)
 language sql stable security definer set search_path = ''
 as $$
   select m.role, m.unit_code from vdtc_private.memberships m
   where m.user_id = (select auth.uid()) and m.active;
 $$;
-revoke all on function public.vdtc_profile() from public, anon, authenticated;
-grant execute on function public.vdtc_profile() to authenticated;
+revoke all on function vdtc_private.vdtc_profile() from public, anon, authenticated;
+grant execute on function vdtc_private.vdtc_profile() to authenticated;
 
-create function public.vdtc_save_disbursement(
+create function vdtc_private.vdtc_save_disbursement(
   p_allocation_id uuid, p_month date, p_amount numeric,
   p_evidence text, p_note text, p_expected_revision integer
 ) returns public.vdtc_disbursements
@@ -157,6 +157,31 @@ begin
   return saved;
 end;
 $$;
+revoke all on function vdtc_private.vdtc_save_disbursement(uuid,date,numeric,text,text,integer)
+  from public, anon, authenticated;
+grant execute on function vdtc_private.vdtc_save_disbursement(uuid,date,numeric,text,text,integer)
+  to authenticated;
+
+
+create function public.vdtc_profile()
+returns table (role text, unit_code text)
+language sql stable security invoker set search_path = ''
+as $
+  select role, unit_code from vdtc_private.vdtc_profile();
+$;
+revoke all on function public.vdtc_profile() from public, anon, authenticated;
+grant execute on function public.vdtc_profile() to authenticated;
+
+create function public.vdtc_save_disbursement(
+  p_allocation_id uuid, p_month date, p_amount numeric,
+  p_evidence text, p_note text, p_expected_revision integer
+) returns public.vdtc_disbursements
+language sql security invoker set search_path = ''
+as $
+  select * from vdtc_private.vdtc_save_disbursement(
+    p_allocation_id, p_month, p_amount, p_evidence, p_note, p_expected_revision
+  );
+$;
 revoke all on function public.vdtc_save_disbursement(uuid,date,numeric,text,text,integer)
   from public, anon, authenticated;
 grant execute on function public.vdtc_save_disbursement(uuid,date,numeric,text,text,integer)
