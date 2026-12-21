@@ -17,7 +17,7 @@ dialog{max-width:510px;width:calc(100% - 30px);border:1px solid var(--line);bord
 @media(max-width:560px){.wrap{padding-left:12px;padding-right:12px}.cards{grid-template-columns:1fr}.card{padding:12px}}
 summary{cursor:pointer;color:var(--navy);font-size:17px;font-weight:700}.members-table{min-width:710px}.members-table select{min-width:120px}
 .wrap{max-width:1320px;padding-left:28px;padding-right:28px}.dashboard-nav{display:flex;flex-wrap:wrap;gap:3px 23px;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--line)}.dashboard-nav a{display:inline-block;padding:11px 0 10px;border-bottom:3px solid transparent;color:var(--muted);font-weight:700;text-decoration:none}.dashboard-nav a[aria-current=page]{border-color:var(--teal);color:var(--navy)}.dashboard-nav a:hover{color:var(--teal)}#workbook-frame,#system-frame{display:block;width:100%;height:1080px;border:0}#online-panel{padding-bottom:30px}@media(max-width:920px){.wrap{padding-left:17px;padding-right:17px}}@media(max-width:560px){.dashboard-nav{gap:0 15px}.dashboard-nav a{font-size:13px}.dashboard-nav a[aria-current=page]{font-weight:750}}
-.heading-bar,.session-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.session-bar{color:#e1eaf1;font-size:14px}.session-bar button{background:transparent;border-color:#88a3b8}.session-bar button:hover{background:#294f69}.auth-panel{max-width:470px;padding-top:38px;padding-bottom:28px}.auth-panel .login{max-width:none;padding:23px}.auth-panel form h2{font-size:21px}.auth-panel form button{width:100%;padding:9px 12px}.status-note:empty{display:none}.status-note{margin-bottom:12px;padding:10px 12px;border-radius:5px;background:#e6f1f6}.status-note.error{color:#882a22}.disbursement-sources{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.disbursement-sources a{border:1px solid #b8c9d4;border-radius:5px;padding:6px 11px;color:var(--navy);font-weight:650;text-decoration:none;background:#fff}.disbursement-sources a[aria-current=true]{border-color:var(--teal);background:#e7f3ee;color:#15564a}#dashboard-title:focus{outline:none}
+.heading-bar,.session-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.session-bar{color:#e1eaf1;font-size:14px}.session-bar button{background:transparent;border-color:#88a3b8}.session-bar button:hover{background:#294f69}.auth-panel{max-width:470px;padding-top:38px;padding-bottom:28px}.auth-panel .login{max-width:none;padding:23px}.auth-panel form h2{font-size:21px}.auth-panel form button{width:100%;padding:9px 12px}.status-note:empty{display:none}.status-note{margin-bottom:12px;padding:10px 12px;border-radius:5px;background:#e6f1f6}.status-note.error{color:#882a22}#dashboard-title:focus{outline:none}
 .plan-heading{display:flex;align-items:center;justify-content:space-between;gap:13px;flex-wrap:wrap;margin-bottom:14px}.plan-heading p{margin-top:3px}.secondary{background:#fff;color:var(--navy);border-color:#aec1cd}.secondary:hover{background:#e9f0f4}.table-range{margin:6px 0 0;color:var(--navy);font-weight:650}.table-range:empty{display:none}.table-pager{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.table-pager button{background:#eff5f8;white-space:nowrap}.table-pager button:hover:not(:disabled){background:#e3edf3}.table-pager button:disabled{background:#f2f6f8}
 #plan-panel{padding-bottom:30px}#plan-editor{max-width:660px}.plan-details{grid-template-columns:repeat(2,minmax(0,1fr))}.wide-field{grid-column:1/-1}.form-error{color:#882a22}.form-error:empty{display:none}@media(max-width:530px){.plan-details{grid-template-columns:1fr}}
 #import-editor{max-width:1080px}.import-count{margin-bottom:7px;font-weight:650;color:var(--navy)}.import-scroll{max-height:370px;margin-top:0;border:1px solid var(--line)}.import-scroll th{position:sticky;top:0}.import-scroll th:nth-child(2){min-width:215px}#import-editor .status-note{margin-bottom:0}#import-errors{max-height:210px;overflow:auto;margin:0;padding-left:25px}
@@ -135,11 +135,6 @@ summary{cursor:pointer;color:var(--navy);font-size:17px;font-weight:700}.members
       <a id="accounts-nav" href="#tai-khoan" hidden>Quản lý tài khoản</a>
     </nav>
     <div class="wrap"><p id="notice" class="status-note" role="status"></p></div>
-    <nav id="disbursement-sources" class="wrap disbursement-sources" aria-label="Nguồn số liệu" hidden>
-      <a href="#tra-cuu">Số liệu hệ thống</a>
-      <a href="#tra-cuu-excel">Đối chiếu Excel</a>
-      <button id="system-reload" type="button" class="secondary" hidden>Tải lại số liệu</button>
-    </nav>
     <iframe id="system-frame" title="Báo cáo từ số liệu hệ thống" sandbox="allow-scripts" hidden></iframe>
     <iframe id="workbook-frame" title="Dashboard theo dõi từ Excel" sandbox="allow-scripts" hidden></iframe>
     <section id="online-panel" class="wrap" aria-labelledby="online-heading" hidden>
@@ -1256,7 +1251,7 @@ async function loadData() {
     refreshPlanFilters();
     renderPlan();
   }
-  if (dashboardReady) renderFrame(systemFrame);
+  if (dashboardReady) renderSystemFrame();
 }
 
 function draw() {
@@ -1891,7 +1886,7 @@ async function submitCatalog(event, dialog, errorId, path, payload, success) {
   }
 }
 
-for (const control of ["plan-reload","system-reload"]) byId(control).addEventListener("click",async event=>{
+byId("plan-reload").addEventListener("click",async event=>{
   const button=event.currentTarget;
   const active=session;
   button.disabled=true;
@@ -2188,18 +2183,8 @@ byId("import-form").addEventListener("submit",async event=>{
 const workbookFrame=byId("workbook-frame");
 const systemFrame=byId("system-frame");
 const onlinePanel=byId("online-panel");
-const sourceNav=byId("disbursement-sources");
 const dashboardLinks=document.querySelectorAll(".dashboard-nav a");
-const sourceLinks=sourceNav.querySelectorAll("a");
-const excelViews=new Map([
-  ["#tra-cuu-excel","projects"]
-]);
-const views=new Map([
-  ["#tong-quan","overview"],["#tra-cuu","projects"],...excelViews
-]);
-const mainRoutes=new Map([
-  ["#tra-cuu-excel","#tra-cuu"]
-]);
+const views=new Map([["#tong-quan","overview"],["#tra-cuu","projects"]]);
 const systemHash="#giai-ngan";
 const planHash="#ke-hoach";
 const accountsHash="#tai-khoan";
@@ -2210,15 +2195,11 @@ function loadFrameDocument(frame) {
   frame.srcdoc='<!doctype html><html lang="vi">'+byId("excel-workbook-document").innerHTML+"</html>";
 }
 
-function renderFrame(frame) {
+function renderSystemFrame() {
   const view=views.get(activeHash);
-  if (!dashboardReady || !view || frame.hidden) return;
-  if (!frame.hasAttribute("srcdoc")) {
-    loadFrameDocument(frame);
-    return;
-  }
-  if (frame===workbookFrame) {
-    frame.contentWindow?.postMessage({type:"workbook-view",view},"*");
+  if (!dashboardReady || !view || systemFrame.hidden) return;
+  if (!systemFrame.hasAttribute("srcdoc")) {
+    loadFrameDocument(systemFrame);
     return;
   }
   const rows=allocations.map(row=>{
@@ -2232,7 +2213,7 @@ function renderFrame(frame) {
       project:row.project_code??"",code:row.project_code??"",current:planned,assigned,
       decision:row.decision??"",status};
   });
-  frame.contentWindow?.postMessage({type:"system-view",view,rows,revision:catalogGeneration},"*");
+  systemFrame.contentWindow?.postMessage({type:"system-view",view,rows,revision:catalogGeneration},"*");
 }
 
 window.addEventListener("message",event=>{
@@ -2245,8 +2226,8 @@ window.addEventListener("message",event=>{
     }
     if(event.data?.type==="plan-import-result") handleImportFile(event.data);
   }
-  if (!frame || frame.hidden) return;
-  if (event.data?.type==="workbook-ready") renderFrame(frame);
+  if (frame!==systemFrame || systemFrame.hidden) return;
+  if (event.data?.type==="workbook-ready") renderSystemFrame();
   if (event.data?.type==="workbook-height" && Number.isFinite(event.data.height) && event.data.height>0) {
     frame.style.height=Math.min(50000,event.data.height+8)+"px";
   }
@@ -2265,37 +2246,28 @@ function routeDashboard() {
   byId("accounts-nav").hidden=!canManage;
   byId("open-disbursement-import").hidden=!canManage;
   if (!dashboardReady) {
-    workbookFrame.hidden=systemFrame.hidden=onlinePanel.hidden=sourceNav.hidden=planPanel.hidden=membersPanel.hidden=true;
+    workbookFrame.hidden=systemFrame.hidden=onlinePanel.hidden=planPanel.hidden=membersPanel.hidden=true;
     return;
   }
   let hash=location.hash;
   if (["#truc-tuyen","#giai-ngan-excel"].includes(hash)) hash=systemHash;
   else if (hash==="#tong-quan-excel") hash="#tong-quan";
+  else if (hash==="#tra-cuu-excel") hash="#tra-cuu";
   if (hash!==location.hash) history.replaceState(null,"",location.pathname+location.search+hash);
   const adminRoute=canManage && (hash===planHash || hash===accountsHash);
   activeHash=hash===systemHash || views.has(hash) || adminRoute ? hash : "#tong-quan";
-  const navHash=mainRoutes.get(activeHash)??activeHash;
-  const isExcel=excelViews.has(activeHash);
-  const isSystemView=views.has(activeHash) && !isExcel;
-  workbookFrame.hidden=!isExcel;
+  const isSystemView=views.has(activeHash);
   systemFrame.hidden=!isSystemView;
   onlinePanel.hidden=activeHash!==systemHash;
   planPanel.hidden=activeHash!==planHash;
   const wasAccountsOpen=!membersPanel.hidden;
   membersPanel.hidden=activeHash!==accountsHash;
   if(wasAccountsOpen && membersPanel.hidden) resetAccountInvite();
-  sourceNav.hidden=navHash!=="#tra-cuu";
-  if (!sourceNav.hidden) {
-    sourceLinks[isExcel?1:0].setAttribute("aria-current","true");
-    sourceLinks[isExcel?0:1].removeAttribute("aria-current");
-  }
   for (const link of dashboardLinks) {
-    if (link.hash===navHash) link.setAttribute("aria-current","page");
+    if (link.hash===activeHash) link.setAttribute("aria-current","page");
     else link.removeAttribute("aria-current");
   }
-  byId("system-reload").hidden=sourceNav.hidden || !isSystemView;
-  if (isExcel) renderFrame(workbookFrame);
-  if (isSystemView) renderFrame(systemFrame);
+  if (isSystemView) renderSystemFrame();
   if (!planPanel.hidden) renderPlan();
   if (!membersPanel.hidden && !wasAccountsOpen) refreshMembers();
 }
