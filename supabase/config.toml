@@ -1,0 +1,5 @@
+project_id = "vdtcstc"
+
+[functions.vdtc-invite-account]
+# The handler verifies the signed-in user's token through Supabase Auth and checks the active admin role.
+verify_jwt = false
