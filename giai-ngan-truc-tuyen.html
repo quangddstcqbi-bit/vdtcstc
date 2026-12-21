@@ -15,6 +15,7 @@ button,input,select{font:inherit;color:inherit}input,select{width:100%;min-width
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.cards article{border-top:3px solid var(--teal)}.cards strong{display:block;font-size:clamp(16px,2.4vw,29px);overflow-wrap:anywhere}.scroll{overflow:auto;margin-top:10px}table{border-collapse:collapse;width:100%;min-width:920px;font-size:13px;text-align:left}th,td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#e8eff4;white-space:nowrap}.num{text-align:right;font-variant-numeric:tabular-nums}.title{min-width:220px}.small{font-size:13px}
 dialog{max-width:510px;width:calc(100% - 30px);border:1px solid var(--line);border-radius:9px;padding:18px;color:var(--ink)}dialog::backdrop{background:#10263490}
 @media(max-width:560px){.wrap{padding-left:12px;padding-right:12px}.cards{grid-template-columns:1fr}.card{padding:12px}}
+summary{cursor:pointer;color:var(--navy);font-size:17px;font-weight:700}.members-table{min-width:710px}.members-table select{min-width:120px}
 </style>
 </head>
 <body>
@@ -37,6 +38,16 @@ dialog{max-width:510px;width:calc(100% - 30px);border:1px solid var(--line);bord
   </form>
   <section id="report" hidden aria-label="Báo cáo giải ngân">
     <div class="card actions"><strong id="account"></strong><button id="reload" type="button">Tải lại số liệu</button><button id="logout" type="button">Đăng xuất</button></div>
+
+    <details id="members-panel" class="card" hidden>
+      <summary>Phân quyền tài khoản</summary>
+      <p class="muted">Tài khoản phải được mời trong Supabase trước khi phân quyền.</p>
+      <div class="scroll"><table class="members-table">
+        <thead><tr><th>Email</th><th>Vai trò</th><th>Đơn vị</th><th>Trạng thái</th><th>Cập nhật</th></tr></thead>
+        <tbody id="member-rows"></tbody>
+      </table></div>
+      <p id="members-status" class="muted" role="status"></p>
+    </details>
     <div class="card fields">
       <label>Tháng báo cáo<select id="month"></select></label>
       <label>Đơn vị<select id="unit"></select></label>
@@ -124,6 +135,10 @@ function clearSession() {
   units.clear();
   byId("account").textContent = "";
   byId("rows").replaceChildren();
+  byId("member-rows").replaceChildren();
+  byId("members-status").textContent="";
+  membersPanel.open=false;
+  membersPanel.hidden=true;
   unit.replaceChildren();
   source.replaceChildren();
   for (const id of ["monthly","cumulative","rate","rate-basis","coverage","entry-context","edit-notice"]) byId(id).textContent="";
@@ -161,7 +176,8 @@ async function loadData() {
   disbursements=figures;
   options(unit,[...units],"Tất cả đơn vị");
   options(source,[...new Set(funds.map(row=>row.source))].sort().map(name=>[name,name]),"Tất cả nguồn vốn");
-  byId("account").textContent=profile.role==="stc" ? "Sở Tài chính · xem tổng hợp" : units.get(profile.unit_code) || "Đơn vị nhập liệu";
+  membersPanel.hidden=profile.role!=="admin";
+  byId("account").textContent=profile.role==="admin" ? "Quản trị viên · toàn bộ đơn vị" : profile.role==="stc" ? "Sở Tài chính · xem tổng hợp" : units.get(profile.unit_code) || "Đơn vị nhập liệu";
   draw();
 }
 
@@ -280,7 +296,7 @@ for (const field of [month,unit,source]) field.addEventListener("change",draw);
 byId("reload").addEventListener("click",async event=>{
   const button=event.currentTarget;
   button.disabled=true;
-  try {await loadData();notice("Đã tải số liệu mới nhất.");}
+  try {await loadData();if(membersPanel.open && profile?.role==="admin") await loadMembers();notice("Đã tải số liệu mới nhất.");}
   catch (error) {handleError(error);}
   finally {button.disabled=false;}
 });
@@ -293,6 +309,77 @@ if (!publishableKey.startsWith("sb_publishable_")) {
   login.hidden=true;
   notice("Trang nhập liệu đang chờ kết nối cơ sở dữ liệu.",true);
 }
+
+
+const membersPanel=byId("members-panel");
+
+async function loadMembers() {
+  const active=session;
+  const status=byId("members-status");
+  status.textContent="Đang tải tài khoản…";
+  const rows=await records("rpc/vdtc_admin_members?order=email,user_id");
+  if (active!==session || profile?.role!=="admin") return;
+  const labels={unit:"Đơn vị nhập liệu",stc:"Sở Tài chính · xem tổng hợp",admin:"Quản trị viên"};
+  const makeCell=(row,value)=>{
+    const cell=document.createElement("td");
+    if (typeof value==="string") cell.textContent=value;
+    else cell.append(value);
+    row.append(cell);
+  };
+  byId("member-rows").replaceChildren(...rows.map(member=>{
+    const row=document.createElement("tr");
+    makeCell(row,member.email);
+    if(member.member_role==="admin"){
+      makeCell(row,labels.admin);
+      makeCell(row,"Toàn bộ đơn vị");
+      makeCell(row,"Đang cấp quyền");
+      makeCell(row,"—");
+      return row;
+    }
+    const role=document.createElement("select"), scope=document.createElement("select");
+    const enabled=document.createElement("select"), save=document.createElement("button");
+    role.setAttribute("aria-label","Vai trò của "+member.email);
+    scope.setAttribute("aria-label","Đơn vị của "+member.email);
+    enabled.setAttribute("aria-label","Trạng thái của "+member.email);
+    role.replaceChildren(new Option("Chọn vai trò",""),new Option(labels.unit,"unit"),new Option(labels.stc,"stc"));
+    role.value=member.member_role??"";
+    options(scope,[...units],"Chọn đơn vị");
+    scope.value=member.unit_code??"";
+    enabled.replaceChildren(new Option("Đang cấp quyền","on"),new Option("Tạm khóa","off"));
+    enabled.value=member.member_role && !member.active ? "off" : "on";
+    save.type="button";
+    save.textContent="Lưu quyền";
+    const updateControls=()=>{
+      scope.disabled=role.value!=="unit";
+      save.disabled=!role.value || (role.value==="unit" && !scope.value);
+    };
+    role.addEventListener("change",updateControls);
+    scope.addEventListener("change",updateControls);
+    updateControls();
+    save.addEventListener("click",async()=>{
+      save.disabled=true;
+      try {
+        await request("/rest/v1/rpc/vdtc_admin_set_member",{
+          method:"POST",body:JSON.stringify({
+            p_user:member.user_id,p_role:role.value,
+            p_unit_code:role.value==="unit"?scope.value:null,p_active:enabled.value==="on"
+          })
+        });
+        if (active===session) status.textContent="Đã lưu quyền cho "+member.email+".";
+      } catch(error) {
+        if (error.status===401) handleError(error);
+        else if (active===session) status.textContent=error.message;
+      } finally {updateControls();}
+    });
+    for (const element of [role,scope,enabled,save]) makeCell(row,element);
+    return row;
+  }));
+  status.textContent=rows.length ? "" : "Chưa có tài khoản được mời.";
+}
+
+membersPanel.addEventListener("toggle",()=>{
+  if (membersPanel.open && profile?.role==="admin") loadMembers().catch(handleError);
+});
 
 const activation = byId("activation");
 const invite = new URLSearchParams(location.hash.slice(1));
