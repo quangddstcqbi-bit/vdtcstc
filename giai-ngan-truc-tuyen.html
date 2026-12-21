@@ -20,6 +20,7 @@ summary{cursor:pointer;color:var(--navy);font-size:17px;font-weight:700}.members
 .heading-bar,.session-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.session-bar{color:#e1eaf1;font-size:14px}.session-bar button{background:transparent;border-color:#88a3b8}.session-bar button:hover{background:#294f69}.auth-panel{max-width:470px;padding-top:38px;padding-bottom:28px}.auth-panel .login{max-width:none;padding:23px}.auth-panel form h2{font-size:21px}.auth-panel form button{width:100%;padding:9px 12px}.status-note:empty{display:none}.status-note{margin-bottom:12px;padding:10px 12px;border-radius:5px;background:#e6f1f6}.status-note.error{color:#882a22}.disbursement-sources{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.disbursement-sources a{border:1px solid #b8c9d4;border-radius:5px;padding:6px 11px;color:var(--navy);font-weight:650;text-decoration:none;background:#fff}.disbursement-sources a[aria-current=true]{border-color:var(--teal);background:#e7f3ee;color:#15564a}.report-actions{margin-bottom:10px}#dashboard-title:focus{outline:none}
 .plan-heading{display:flex;align-items:center;justify-content:space-between;gap:13px;flex-wrap:wrap;margin-bottom:14px}.plan-heading p{margin-top:3px}.secondary{background:#fff;color:var(--navy);border-color:#aec1cd}.secondary:hover{background:#e9f0f4}.plan-search{max-width:450px}#plan-panel{padding-bottom:30px}#plan-editor{max-width:660px}.plan-details{grid-template-columns:repeat(2,minmax(0,1fr))}.wide-field{grid-column:1/-1}.form-error{color:#882a22}.form-error:empty{display:none}@media(max-width:530px){.plan-details{grid-template-columns:1fr}}
 #import-editor{max-width:1080px}.import-count{margin-bottom:7px;font-weight:650;color:var(--navy)}.import-scroll{max-height:370px;margin-top:0;border:1px solid var(--line)}.import-scroll th{position:sticky;top:0}.import-scroll th:nth-child(2){min-width:215px}#import-editor .status-note{margin-bottom:0}#import-errors{max-height:210px;overflow:auto;margin:0;padding-left:25px}
+#members-panel{padding-bottom:30px}.account-invite,.invite-result{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-top:12px}.account-invite label{flex:1 0 min(100%,280px);max-width:460px}.invite-result label{flex:1 0 min(100%,310px);max-width:700px}.invite-status{margin:12px 0 0}#members-panel h3{margin:0;font-size:16px}
 </style>
 </head>
 <body>
@@ -55,6 +56,7 @@ summary{cursor:pointer;color:var(--navy);font-size:17px;font-weight:700}.members
       <a href="#tra-cuu">Tra cứu dự án</a>
       <a href="#giai-ngan">Giải ngân</a>
       <a id="plan-nav" href="#ke-hoach" hidden>Quản lý kế hoạch vốn</a>
+      <a id="accounts-nav" href="#tai-khoan" hidden>Quản lý tài khoản</a>
     </nav>
     <div class="wrap"><p id="notice" class="status-note" role="status"></p></div>
     <nav id="disbursement-sources" class="wrap disbursement-sources" aria-label="Nguồn số liệu" hidden>
@@ -69,15 +71,6 @@ summary{cursor:pointer;color:var(--navy);font-size:17px;font-weight:700}.members
   <section id="report" hidden aria-label="Báo cáo giải ngân">
     <div class="report-actions"><button id="reload" type="button">Tải lại số liệu</button></div>
 
-    <details id="members-panel" class="card" hidden>
-      <summary>Phân quyền tài khoản</summary>
-      <p class="muted">Tài khoản phải được mời trong Supabase trước khi phân quyền.</p>
-      <div class="scroll"><table class="members-table">
-        <thead><tr><th>Email</th><th>Vai trò</th><th>Đơn vị</th><th>Trạng thái</th><th>Cập nhật</th></tr></thead>
-        <tbody id="member-rows"></tbody>
-      </table></div>
-      <p id="members-status" class="muted" role="status"></p>
-    </details>
     <div class="card fields">
       <label>Tháng báo cáo<select id="month"></select></label>
       <label>Đơn vị<select id="unit"></select></label>
@@ -115,6 +108,35 @@ summary{cursor:pointer;color:var(--navy);font-size:17px;font-weight:700}.members
           <tbody id="plan-rows"></tbody>
         </table></div>
         <p class="muted" id="plan-empty" hidden>Chưa có dòng vốn phù hợp.</p>
+      </section>
+    </section>
+    <section id="members-panel" class="wrap" aria-labelledby="members-heading" hidden>
+      <div class="plan-heading">
+        <h2 id="members-heading">Quản lý tài khoản</h2>
+        <button id="members-reload" type="button" class="secondary">Tải lại danh sách</button>
+      </div>
+      <section class="card" aria-labelledby="invite-heading">
+        <h3 id="invite-heading">Mời kích hoạt tài khoản</h3>
+        <form id="invite-form" class="account-invite">
+          <label>Email người được mời<input id="invite-email" name="email" type="email" autocomplete="off" maxlength="254" required></label>
+          <div class="actions">
+            <button id="invite-link" value="link" type="submit">Tạo liên kết mời</button>
+            <button id="invite-mail" value="email" type="submit" class="secondary">Gửi email mời</button>
+          </div>
+        </form>
+        <p id="invite-status" class="status-note invite-status" role="status"></p>
+        <div id="invite-result" class="invite-result" hidden>
+          <label>Liên kết kích hoạt<input id="invite-url" type="url" readonly></label>
+          <button id="invite-copy" type="button" class="secondary">Sao chép liên kết</button>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="members-list-heading">
+        <h3 id="members-list-heading">Danh sách và quyền truy cập</h3>
+        <div class="scroll"><table class="members-table">
+          <thead><tr><th>Email</th><th>Vai trò</th><th>Đơn vị</th><th>Trạng thái</th><th>Cập nhật</th></tr></thead>
+          <tbody id="member-rows"></tbody>
+        </table></div>
+        <p id="members-status" class="muted" role="status"></p>
       </section>
     </section>
   </section>
@@ -915,8 +937,8 @@ function clearSession() {
   byId("rows").replaceChildren();
   byId("member-rows").replaceChildren();
   byId("members-status").textContent="";
-  membersPanel.open=false;
   membersPanel.hidden=true;
+  resetAccountInvite();
   unit.replaceChildren();
   source.replaceChildren();
   for (const id of ["monthly","cumulative","rate","rate-basis","coverage","entry-context","edit-notice"]) byId(id).textContent="";
@@ -982,7 +1004,6 @@ async function loadData() {
   disbursements=figures;
   options(unit,[...units],"Tất cả đơn vị");
   options(source,[...new Set(allocations.filter(row=>row.kind==="Dự án").map(row=>row.source))].sort().map(name=>[name,name]),"Tất cả nguồn vốn");
-  membersPanel.hidden=profile.role!=="admin";
   byId("account").textContent=profile.role==="admin" ? "Quản trị viên · toàn bộ đơn vị" : profile.role==="stc" ? "Sở Tài chính · xem tổng hợp" : units.get(profile.unit_code) || "Đơn vị nhập liệu";
   draw();
   renderPlan();
@@ -1109,7 +1130,6 @@ byId("reload").addEventListener("click",async event=>{
   try {
     await loadData();
     if (session!==active) return;
-    if (membersPanel.open && profile?.role==="admin") await loadMembers();
     if (session===active) notice("Đã tải số liệu mới nhất.");
   } catch (error) {if (session===active) handleError(error);}
   finally {button.disabled=false;}
@@ -1193,9 +1213,110 @@ async function loadMembers() {
   status.textContent=rows.length ? "" : "Chưa có tài khoản được mời.";
 }
 
-membersPanel.addEventListener("toggle",()=>{
-  if (membersPanel.open && profile?.role==="admin") loadMembers().catch(handleError);
+const inviteForm=byId("invite-form");
+const inviteEmail=byId("invite-email");
+const inviteUri=byId("invite-url");
+let inviteSequence=0, inviteBusy=false;
+
+function inviteStatus(message,error=false) {
+  const out=byId("invite-status");
+  out.textContent=message;
+  out.classList.toggle("error",error);
+}
+
+function updateInviteControls() {
+  inviteEmail.disabled=byId("invite-link").disabled=byId("invite-mail").disabled=inviteBusy;
+}
+
+function clearInviteResult() {
+  inviteUri.value="";
+  byId("invite-result").hidden=true;
+}
+
+function resetAccountInvite() {
+  inviteSequence++;
+  inviteBusy=false;
+  inviteForm.reset();
+  clearInviteResult();
+  inviteStatus("");
+  updateInviteControls();
+}
+
+async function refreshMembers(){
+  if(profile?.role!=="admin" || membersPanel.hidden) return;
+  const active=session;
+  const button=byId("members-reload");
+  button.disabled=true;
+  try {await loadMembers();}
+  catch(error) {
+    if(session!==active) return;
+    if(error.status===401) expireSession();
+    else byId("members-status").textContent=error.message;
+  } finally {button.disabled=false;}
+}
+
+byId("members-reload").addEventListener("click",refreshMembers);
+inviteEmail.addEventListener("input",()=>{
+  clearInviteResult();
+  inviteStatus("");
 });
+
+inviteForm.addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(!dashboardReady || profile?.role!=="admin" || membersPanel.hidden || inviteBusy) return;
+  const email=inviteEmail.value.trim();
+  const method=event.submitter?.value==="email" ? "email" : "link";
+  const active=session;
+  const sequence=++inviteSequence;
+  inviteBusy=true;
+  updateInviteControls();
+  clearInviteResult();
+  inviteStatus(method==="email"?"Đang gửi email mời…":"Đang tạo liên kết mời…");
+  try {
+    const result=await request("/functions/v1/vdtc-invite-account",{
+      method:"POST",body:JSON.stringify({email,method})
+    });
+    if(session!==active || sequence!==inviteSequence || membersPanel.hidden) return;
+    if(result?.method!==method || result?.email?.toLowerCase()!==email.toLowerCase()) throw new Error("Chưa nhận được xác nhận lời mời.");
+    if(method==="link") {
+      const link=new URL(result.link);
+      if(link.origin!==endpoint || link.pathname!=="/auth/v1/verify" || link.searchParams.get("type")!=="invite") {
+        throw new Error("Không xác nhận được liên kết kích hoạt.");
+      }
+      inviteUri.value=result.link;
+      byId("invite-result").hidden=false;
+      inviteStatus("Đã tạo liên kết cho "+result.email+". Sao chép và gửi cho đúng người được mời.");
+    } else {
+      inviteStatus("Supabase đã nhận yêu cầu gửi lời mời tới "+result.email+".");
+    }
+    await refreshMembers();
+  } catch(error) {
+    if(session!==active || sequence!==inviteSequence || membersPanel.hidden) return;
+    if(error.status===401) expireSession();
+    else inviteStatus(error.message,true);
+  } finally {
+    if(session===active && sequence===inviteSequence) {
+      inviteBusy=false;
+      updateInviteControls();
+    }
+  }
+});
+
+byId("invite-copy").addEventListener("click",async()=>{
+  if(!inviteUri.value || membersPanel.hidden || profile?.role!=="admin") return;
+  const value=inviteUri.value;
+  const active=session;
+  try {
+    await navigator.clipboard.writeText(value);
+    if(session===active && inviteUri.value===value) inviteStatus("Đã sao chép liên kết kích hoạt.");
+  } catch {
+    if(session!==active || inviteUri.value!==value) return;
+    inviteUri.focus();
+    inviteUri.select();
+    inviteStatus("Đã chọn liên kết. Anh có thể nhấn Ctrl+C để sao chép.");
+  }
+});
+
 
 const activation = byId("activation");
 const invite = new URLSearchParams(location.hash.slice(1));
@@ -1601,6 +1722,7 @@ const mainRoutes=new Map([
 ]);
 const systemHash="#giai-ngan";
 const planHash="#ke-hoach";
+const accountsHash="#tai-khoan";
 const frames=[workbookFrame,systemFrame];
 let activeHash="#tong-quan";
 
@@ -1660,12 +1782,14 @@ function routeDashboard() {
   byId("dashboard-app").hidden=!dashboardReady;
   byId("session-bar").hidden=!dashboardReady;
   byId("plan-nav").hidden=!canManage;
+  byId("accounts-nav").hidden=!canManage;
   if (!dashboardReady) {
-    workbookFrame.hidden=systemFrame.hidden=onlinePanel.hidden=sourceNav.hidden=planPanel.hidden=true;
+    workbookFrame.hidden=systemFrame.hidden=onlinePanel.hidden=sourceNav.hidden=planPanel.hidden=membersPanel.hidden=true;
     return;
   }
   const hash=location.hash==="#truc-tuyen" ? systemHash : location.hash;
-  activeHash=hash===systemHash || views.has(hash) || (hash===planHash && canManage) ? hash : "#tong-quan";
+  const adminRoute=canManage && (hash===planHash || hash===accountsHash);
+  activeHash=hash===systemHash || views.has(hash) || adminRoute ? hash : "#tong-quan";
   const navHash=mainRoutes.get(activeHash)??activeHash;
   const isExcel=excelViews.has(activeHash);
   const isSystemView=views.has(activeHash) && !isExcel;
@@ -1673,8 +1797,11 @@ function routeDashboard() {
   systemFrame.hidden=!isSystemView;
   onlinePanel.hidden=activeHash!==systemHash;
   planPanel.hidden=activeHash!==planHash;
-  sourceNav.hidden=!planPanel.hidden;
-  if (planPanel.hidden) {
+  const wasAccountsOpen=!membersPanel.hidden;
+  membersPanel.hidden=activeHash!==accountsHash;
+  if(wasAccountsOpen && membersPanel.hidden) resetAccountInvite();
+  sourceNav.hidden=!planPanel.hidden || !membersPanel.hidden;
+  if (!sourceNav.hidden) {
     sourceLinks[0].setAttribute("href",navHash);
     sourceLinks[1].setAttribute("href",navHash+"-excel");
     sourceLinks[isExcel?1:0].setAttribute("aria-current","true");
@@ -1688,6 +1815,7 @@ function routeDashboard() {
   if (isExcel) renderFrame(workbookFrame);
   if (isSystemView) renderFrame(systemFrame);
   if (!planPanel.hidden) renderPlan();
+  if (!membersPanel.hidden && !wasAccountsOpen) refreshMembers();
 }
 if (invite.get("type")==="invite" || invite.has("error_code")) {
   history.replaceState(null,"",location.pathname+location.search+systemHash);
