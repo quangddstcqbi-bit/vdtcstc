@@ -19,6 +19,7 @@ summary{cursor:pointer;color:var(--navy);font-size:17px;font-weight:700}.members
 .wrap{max-width:1320px;padding-left:28px;padding-right:28px}.dashboard-nav{display:flex;flex-wrap:wrap;gap:3px 23px;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--line)}.dashboard-nav a{display:inline-block;padding:11px 0 10px;border-bottom:3px solid transparent;color:var(--muted);font-weight:700;text-decoration:none}.dashboard-nav a[aria-current=page]{border-color:var(--teal);color:var(--navy)}.dashboard-nav a:hover{color:var(--teal)}#workbook-frame,#system-frame{display:block;width:100%;height:1080px;border:0}#online-panel{padding-bottom:30px}.online-heading{margin-bottom:12px}@media(max-width:920px){.wrap{padding-left:17px;padding-right:17px}}@media(max-width:560px){.dashboard-nav{gap:0 15px}.dashboard-nav a{font-size:13px}.dashboard-nav a[aria-current=page]{font-weight:750}}
 .heading-bar,.session-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.session-bar{color:#e1eaf1;font-size:14px}.session-bar button{background:transparent;border-color:#88a3b8}.session-bar button:hover{background:#294f69}.auth-panel{max-width:470px;padding-top:38px;padding-bottom:28px}.auth-panel .login{max-width:none;padding:23px}.auth-panel form h2{font-size:21px}.auth-panel form button{width:100%;padding:9px 12px}.status-note:empty{display:none}.status-note{margin-bottom:12px;padding:10px 12px;border-radius:5px;background:#e6f1f6}.status-note.error{color:#882a22}.disbursement-sources{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.disbursement-sources a{border:1px solid #b8c9d4;border-radius:5px;padding:6px 11px;color:var(--navy);font-weight:650;text-decoration:none;background:#fff}.disbursement-sources a[aria-current=true]{border-color:var(--teal);background:#e7f3ee;color:#15564a}.report-actions{margin-bottom:10px}#dashboard-title:focus{outline:none}
 .plan-heading{display:flex;align-items:center;justify-content:space-between;gap:13px;flex-wrap:wrap;margin-bottom:14px}.plan-heading p{margin-top:3px}.secondary{background:#fff;color:var(--navy);border-color:#aec1cd}.secondary:hover{background:#e9f0f4}.plan-search{max-width:450px}#plan-panel{padding-bottom:30px}#plan-editor{max-width:660px}.plan-details{grid-template-columns:repeat(2,minmax(0,1fr))}.wide-field{grid-column:1/-1}.form-error{color:#882a22}.form-error:empty{display:none}@media(max-width:530px){.plan-details{grid-template-columns:1fr}}
+#import-editor{max-width:1080px}.import-count{margin-bottom:7px;font-weight:650;color:var(--navy)}.import-scroll{max-height:370px;margin-top:0;border:1px solid var(--line)}.import-scroll th{position:sticky;top:0}.import-scroll th:nth-child(2){min-width:215px}#import-editor .status-note{margin-bottom:0}#import-errors{max-height:210px;overflow:auto;margin:0;padding-left:25px}
 </style>
 </head>
 <body>
@@ -103,7 +104,8 @@ summary{cursor:pointer;color:var(--navy);font-size:17px;font-weight:700}.members
         <div class="actions">
           <button id="plan-reload" type="button" class="secondary">Tải lại</button>
           <button id="add-unit" type="button" class="secondary">Thêm đơn vị</button>
-          <button id="add-plan" type="button">Thêm dòng vốn</button>
+          <button id="add-plan" type="button" class="secondary">Thêm dòng vốn</button>
+          <button id="open-import" type="button">Nạp Excel vào hệ thống</button>
         </div>
       </div>
       <section class="card">
@@ -161,6 +163,27 @@ summary{cursor:pointer;color:var(--navy);font-size:17px;font-weight:700}.members
     <p class="muted">Nếu đã giao vốn, điền cả số tiền và quyết định giao vốn.</p>
     <p id="plan-error" class="form-error" role="alert"></p>
     <div class="actions"><button type="submit">Lưu dòng vốn</button><button type="button" class="secondary" id="cancel-plan">Hủy</button></div>
+  </form>
+</dialog>
+<dialog id="import-editor" aria-labelledby="import-title">
+  <form id="import-form">
+    <h2 id="import-title">Nạp Excel vào hệ thống</h2>
+    <label>File theo dõi vốn 2027<input id="import-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
+    <p class="muted">Đọc sheet <strong>Theo dõi vốn 2027</strong>. Số tiền tính bằng triệu đồng.</p>
+    <p id="import-message" class="status-note" role="status"></p>
+    <ul id="import-errors" class="form-error" hidden></ul>
+    <div id="import-preview" hidden>
+      <p id="import-count" class="import-count"></p>
+      <div class="scroll import-scroll"><table>
+        <thead><tr><th>Mã</th><th>Dự án hoặc khoản vốn</th><th>Đơn vị</th><th>Thay đổi</th><th class="num">Kế hoạch hiện có</th><th class="num">Kế hoạch từ Excel</th><th class="num">Vốn đã giao sau nạp</th></tr></thead>
+        <tbody id="import-rows"></tbody>
+      </table></div>
+    </div>
+    <div class="actions">
+      <button id="import-confirm" type="submit" disabled>Ghi vào Supabase</button>
+      <button id="import-recheck" type="button" class="secondary" disabled>Xem trước</button>
+      <button id="cancel-import" type="button" class="secondary">Đóng</button>
+    </div>
   </form>
 </dialog>
 <template id="excel-workbook-document">
@@ -468,7 +491,7 @@ function parseDisbursement(rows, projects) {
   }
   return {entries};
 }
-async function openWorkbook(file) {
+async function workbookSheets(file) {
   if (!/\.xlsx$/i.test(file.name) || file.size > 25*1024*1024) throw new Error("Hãy chọn tệp .xlsx có dung lượng tối đa 25 MB.");
   const zip = new WorkbookZip(await file.arrayBuffer());
   const [book, rels, shared] = await Promise.all([zip.xml("xl/workbook.xml"),zip.xml("xl/_rels/workbook.xml.rels"),zip.xml("xl/sharedStrings.xml",true)]);
@@ -484,6 +507,10 @@ async function openWorkbook(file) {
     if (!target || !/^worksheets\/[a-z0-9_.-]+\.xml$/i.test(target)) throw new Error("Không tìm thấy phần dữ liệu của sheet.");
     return rowsFrom(await zip.xml("xl/"+target),strings);
   }
+  return sheet;
+}
+async function openWorkbook(file) {
+  const sheet=await workbookSheets(file);
   const [master, local, disburse] = await Promise.all([
     sheet("Theo dõi vốn 2027",true),sheet("Xã, phường, đặc khu",false),sheet("Giải ngân 2027",false)
   ]);
@@ -494,6 +521,55 @@ async function openWorkbook(file) {
     catch (err) {disbursement = {entries:[],error:err.message};}
   }
   return {rows,local:parseLocal(local??[]),disbursement};
+}
+
+function parsePlanImport(rows) {
+  const head=rows.find(({cells:c})=>tidy(c.B)==="Mã theo dõi" && tidy(c.E)==="Loại khoản vốn"
+    && tidy(c.H)==="Số trình mới nhất" && tidy(c.Z)==="Đơn vị tổng hợp");
+  if(!head) throw new Error("Không tìm thấy tiêu đề của mẫu Theo dõi vốn 2027.");
+  const validKinds=new Set(["Dự án","Chờ phân bổ","Nhiệm vụ","Tiết kiệm"]);
+  const validLevels=new Set(["Cấp tỉnh","Cấp xã","Đơn vị khác"]);
+  const seen=new Set(), records=[], errors=[];
+  const validMoney=value=>typeof value==="number" && Number.isFinite(value) &&
+    value>=0 && value<1e15 && Math.round(value*1000)/1000===value;
+  for(const {index,cells:c,invalid} of rows) {
+    if(index<=head.index || !["B","C","D","E","F","G","H","J","K"].some(column=>tidy(c[column]) || invalid.has(column))) continue;
+    const tracking_code=tidy(c.B).toUpperCase();
+    const title=tidy(c.C),source=tidy(c.D),kind=tidy(c.E),project_code=tidy(c.AA)||tidy(c.S)||null;
+    const name=tidy(c.Z);
+    const unit_name=name && name!=="Chưa ghi đơn vị" ? name : null;
+    const unit_level=unit_name ? tidy(c.Y) : null;
+    const planCell=["G","H","F"].find(column=>tidy(c[column]) || invalid.has(column));
+    const planned=c[planCell];
+    const assigned=tidy(c.J)?c.J:null,decision=tidy(c.K)||null;
+    let message;
+    if(!/^[A-Z0-9][A-Z0-9_-]{0,39}$/.test(tracking_code) || !title || !source || !validKinds.has(kind)) {
+      message="Kiểm tra mã theo dõi, tên, nguồn vốn và loại khoản.";
+    } else if(seen.has(tracking_code)) {
+      message="Mã theo dõi bị trùng trong tệp.";
+    } else if((kind==="Dự án" && !unit_name) || (unit_name && !validLevels.has(unit_level))) {
+      message="Kiểm tra tên đơn vị tổng hợp và cấp theo dõi.";
+    } else if(!validMoney(planned) || invalid.has(planCell)) {
+      message="Vốn kế hoạch phải là số hợp lệ theo triệu đồng (cột G, H hoặc F).";
+    } else if(invalid.has("J") || invalid.has("K") || (assigned===null)!==(decision===null) ||
+      (assigned!==null && (!validMoney(assigned) || assigned>planned || (kind==="Chờ phân bổ" && assigned>0)))) {
+      message="Kiểm tra vốn đã giao và quyết định giao vốn (cột J, K).";
+    } else if(title.length>600 || source.length>150 || (unit_name?.length??0)>250 ||
+      (project_code?.length??0)>60 || (decision?.length??0)>400) {
+      message="Một trường văn bản quá dài.";
+    }
+    seen.add(tracking_code);
+    if(message) errors.push({line:index,tracking_code,message});
+    else records.push({line:index,tracking_code,title,source,kind,unit_name,unit_level,project_code,planned,assigned,decision});
+    if(records.length+errors.length>500) throw new Error("Mỗi lần nạp nhận tối đa 500 dòng vốn.");
+  }
+  if(!records.length&&!errors.length) throw new Error("Tệp chưa có dòng vốn để nạp.");
+  return {records,errors};
+}
+
+async function readPlanImport(file) {
+  const sheet=await workbookSheets(file);
+  return parsePlanImport(await sheet("Theo dõi vốn 2027",true));
 }
 
 function make(tag, text, classes) {
@@ -727,6 +803,14 @@ if (window.parent !== window) {
   window.addEventListener("message", event => {
     if (event.source!==window.parent) return;
     const data=event.data;
+    if(data?.type==="read-plan-import" && Number.isInteger(data.ticket) && data.file instanceof File) {
+      readPlanImport(data.file).then(result=>{
+        window.parent.postMessage({type:"plan-import-result",ticket:data.ticket,...result},"*");
+      }).catch(error=>{
+        window.parent.postMessage({type:"plan-import-result",ticket:data.ticket,message:error.message},"*");
+      });
+      return;
+    }
     if (!["overview","projects","disbursement"].includes(data?.view)) return;
     if (data.type==="system-view" && Array.isArray(data.rows)) {
       state.system=true;
@@ -818,6 +902,9 @@ function clearSession() {
     frame.style.height="";
   }
   resetPlanControls();
+  workbookReady=false;
+  if(importEditor.open) importEditor.close();
+  clearImport();
   unitLevels.clear();
   pendingLoad++;
   byId("notice").textContent = "";
@@ -1313,6 +1400,190 @@ planForm.addEventListener("submit",event=>{
     {p_entry:values,p_expected_revision:editingPlan?.plan_revision??null},"Đã lưu dòng vốn.");
 });
 
+const importEditor=byId("import-editor");
+const importPicker=byId("import-file");
+const importConfirm=byId("import-confirm");
+const importRecheck=byId("import-recheck");
+const importCancel=byId("cancel-import");
+let importRequest=null, importReview=null, importTicket=0, importTimer;
+let workbookReady=false, importSaving=false;
+
+function importMessage(text,error=false) {
+  const status=byId("import-message");
+  status.textContent=text;
+  status.classList.toggle("error",error);
+}
+
+function clearImportPreview() {
+  importReview=null;
+  byId("import-preview").hidden=true;
+  byId("import-rows").replaceChildren();
+  byId("import-errors").hidden=true;
+  byId("import-errors").replaceChildren();
+  importConfirm.disabled=true;
+}
+
+function clearImport() {
+  clearTimeout(importTimer);
+  importRequest=null;
+  importSaving=false;
+  clearImportPreview();
+  importPicker.value="";
+  importPicker.disabled=false;
+  importRecheck.disabled=true;
+  importCancel.disabled=false;
+  importMessage("");
+}
+
+function importErrors(errors) {
+  const list=byId("import-errors");
+  list.replaceChildren(...errors.slice(0,20).map(error=>{
+    const item=document.createElement("li");
+    item.textContent="Dòng "+error.line+(error.tracking_code?" ("+error.tracking_code+")":"")+": "+error.message;
+    return item;
+  }));
+  list.hidden=false;
+  importMessage(errors.length+" dòng cần kiểm tra. Sửa tệp rồi chọn lại.",true);
+}
+
+function updateImportPreview(data,rows) {
+  if(!data?.totals || !Array.isArray(data.rows) || !Array.isArray(data.errors)) throw new Error("Chưa nhận được kết quả xem trước.");
+  if(data.errors.length) return importErrors(data.errors);
+  importReview={rows,data};
+  const totals=data.totals;
+  byId("import-count").textContent=`${totals.inserted} thêm mới · ${totals.updated} cập nhật · ${totals.unchanged} giữ nguyên · ${totals.new_units} đơn vị mới · ${number.format(totals.planned)} triệu đồng trong tệp`;
+  const labels={insert:"Thêm mới",update:"Cập nhật",same:"Giữ nguyên"};
+  const shown=data.rows.slice().sort((a,b)=>(a.action==="same")-(b.action==="same")||a.line-b.line);
+  const displayMoney=value=>value===null||value===undefined?"—":number.format(value);
+  byId("import-rows").replaceChildren(...shown.map(row=>{
+    const tr=document.createElement("tr");
+    const values=[row.tracking_code,row.title,row.unit_name??"—",labels[row.action],
+      displayMoney(row.before?.planned),displayMoney(row.planned),displayMoney(row.assigned)];
+    for(const [index,value] of values.entries()) {
+      const td=document.createElement("td");
+      td.textContent=value;
+      if(index>=4)td.className="num";
+      tr.append(td);
+    }
+    return tr;
+  }));
+  byId("import-preview").hidden=false;
+  importConfirm.disabled=totals.inserted+totals.updated===0;
+  importMessage(importConfirm.disabled?"Các dòng trong tệp đã khớp với hệ thống.":"Đối chiếu số liệu trước khi bấm Ghi vào Supabase.");
+}
+
+function requestImport(rows,expected) {
+  return request("/rest/v1/rpc/vdtc_import_excel_plan",{
+    method:"POST",body:JSON.stringify({p_year:year,p_rows:rows,p_expected:expected})
+  });
+}
+
+function releaseImportPreview(task) {
+  if(importRequest!==task) return;
+  clearTimeout(importTimer);
+  importRequest=null;
+  importPicker.disabled=false;
+  importRecheck.disabled=!importPicker.files?.length;
+}
+
+function sendImportFile() {
+  if(!workbookReady || !importRequest?.file || !workbookFrame.contentWindow) return;
+  const {ticket,file}=importRequest;
+  importRequest.file=null;
+  workbookFrame.contentWindow.postMessage({type:"read-plan-import",ticket,file},"*");
+}
+
+function startImportPreview() {
+  if (!dashboardReady || profile?.role!=="admin" || importSaving || !importEditor.open) return;
+  const file=importPicker.files?.[0];
+  clearImportPreview();
+  if(!file) {importRecheck.disabled=true;importMessage("");return;}
+  if(!/\.xlsx$/i.test(file.name) || file.size>25*1024*1024) {
+    importMessage("Hãy chọn tệp .xlsx có dung lượng tối đa 25 MB.",true);
+    return;
+  }
+  clearTimeout(importTimer);
+  const task={ticket:++importTicket,file,session};
+  importRequest=task;
+  importPicker.disabled=importRecheck.disabled=true;
+  importMessage("Đang đọc file và đối chiếu dữ liệu…");
+  importTimer=setTimeout(()=>{
+    if(importRequest!==task || !task.waitingForReader) return;
+    releaseImportPreview(task);
+    importMessage("Chưa đọc xong tệp. Hãy thử Xem trước lại.",true);
+  },40000);
+  task.waitingForReader=true;
+  if(!workbookFrame.hasAttribute("srcdoc")) loadFrameDocument(workbookFrame);
+  sendImportFile();
+}
+
+async function handleImportFile(data) {
+  const task=importRequest;
+  if(!task || data.ticket!==task.ticket || session!==task.session || !task.waitingForReader) return;
+  task.waitingForReader=false;
+  clearTimeout(importTimer);
+  try {
+    if(data.message) throw new Error(data.message);
+    if(!Array.isArray(data.records) || !Array.isArray(data.errors)) throw new Error("Không đọc được danh mục từ tệp.");
+    if(data.errors.length) {importErrors(data.errors);return;}
+    const preview=await requestImport(data.records,null);
+    if(importRequest===task && session===task.session) updateImportPreview(preview,data.records);
+  } catch(error) {
+    if(importRequest!==task || session!==task.session) return;
+    if(error.status===401) expireSession();
+    else importMessage(error.message,true);
+  } finally {releaseImportPreview(task);}
+}
+
+byId("open-import").addEventListener("click",()=>{
+  clearImport();
+  importEditor.showModal();
+});
+importPicker.addEventListener("change",startImportPreview);
+importRecheck.addEventListener("click",startImportPreview);
+importCancel.addEventListener("click",()=>importEditor.close());
+importEditor.addEventListener("cancel",event=>{if(importSaving) event.preventDefault();});
+importEditor.addEventListener("close",clearImport);
+byId("import-form").addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(!dashboardReady || profile?.role!=="admin" || !importReview || importConfirm.disabled || importSaving) return;
+  const active=session;
+  const review=importReview;
+  importSaving=true;
+  importPicker.disabled=importRecheck.disabled=importConfirm.disabled=importCancel.disabled=true;
+  importMessage("Đang ghi dữ liệu vào Supabase…");
+  let saved;
+  try {
+    saved=await requestImport(review.rows,review.data);
+    if(!saved || typeof saved.inserted!=="number") throw new Error("Chưa nhận được xác nhận sau khi ghi.");
+  } catch(error) {
+    if(session!==active) return;
+    if(error.status===401) expireSession();
+    else {
+      clearImportPreview();
+      importMessage(error.message+" Chọn Xem trước để đối chiếu lại.",true);
+    }
+    return;
+  } finally {
+    if(session===active) {
+      importSaving=false;
+      importPicker.disabled=importCancel.disabled=false;
+      importRecheck.disabled=!importPicker.files?.length;
+    }
+  }
+  if(session!==active) return;
+  importEditor.close();
+  const summary=`Đã ghi ${saved.inserted} dòng mới và ${saved.updated} dòng cập nhật, thêm ${saved.new_units} đơn vị.`;
+  try {
+    await loadData();
+    if(session===active) notice(summary);
+  } catch(error) {
+    if(session!==active) return;
+    if(error.status===401) expireSession();
+    else notice(summary+" Chọn Tải lại để cập nhật danh mục.",true);
+  }
+});
+
 const workbookFrame=byId("workbook-frame");
 const systemFrame=byId("system-frame");
 const onlinePanel=byId("online-panel");
@@ -1333,11 +1604,15 @@ const planHash="#ke-hoach";
 const frames=[workbookFrame,systemFrame];
 let activeHash="#tong-quan";
 
+function loadFrameDocument(frame) {
+  frame.srcdoc='<!doctype html><html lang="vi">'+byId("excel-workbook-document").innerHTML+"</html>";
+}
+
 function renderFrame(frame) {
   const view=views.get(activeHash);
   if (!dashboardReady || !view || frame.hidden) return;
   if (!frame.hasAttribute("srcdoc")) {
-    frame.srcdoc='<!doctype html><html lang="vi">'+byId("excel-workbook-document").innerHTML+"</html>";
+    loadFrameDocument(frame);
     return;
   }
   if (frame===workbookFrame) {
@@ -1361,6 +1636,13 @@ function renderFrame(frame) {
 window.addEventListener("message",event=>{
   if (!dashboardReady || event.origin!=="null") return;
   const frame=frames.find(candidate=>candidate.contentWindow===event.source);
+  if(frame===workbookFrame && profile?.role==="admin") {
+    if(event.data?.type==="workbook-ready") {
+      workbookReady=true;
+      sendImportFile();
+    }
+    if(event.data?.type==="plan-import-result") handleImportFile(event.data);
+  }
   if (!frame || frame.hidden) return;
   if (event.data?.type==="workbook-ready") renderFrame(frame);
   if (event.data?.type==="workbook-height" && Number.isFinite(event.data.height) && event.data.height>0) {
